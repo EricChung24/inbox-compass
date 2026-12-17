@@ -1,5 +1,7 @@
 # Inbox Compass 收件匣羅盤
 
+page-369 出品的第一款 Obsidian 外掛。產品介紹頁在 `docs/index.html`。
+
 一個 Obsidian 外掛：新筆記丟進收件匣，它依照你訂的規則算出「信心分數」，
 有把握的自動歸檔，沒把握的放進「待整理」等你點一下確認。
 

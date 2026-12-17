@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "minAppVersion": "1.4.0",
   "description": "依規則與信心分數自動整理收件匣，不確定的筆記放進待整理佇列讓你確認；附帶引用搜尋與 AI 規則檔匯出。",
-  "author": "ChungCheng",
-  "isDesktopOnly": false
+  "author": "page-369",
+  "isDesktopOnly": false,
+  "authorUrl": "https://github.com/EricChung24"
 }

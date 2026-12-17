@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>page-369 · Inbox Compass</title>
+<meta name="claude:search" content="page-369 的產品頁，介紹它的第一款 Obsidian 外掛 Inbox Compass 收件匣羅盤。頁面上有可操作的分類示範：輸入一則筆記，就能看到它的信心分數、會被搬到哪個資料夾，或是進待整理佇列。白底黑字加紅色重點，像火車時刻表的整齊排版，另有功能說明、Windows 安裝步驟和常見問題。">
+<meta name="description" content="Inbox Compass：依規則和信心分數自動整理 Obsidian 收件匣，沒把握的筆記留給你確認。由 page-369 製作。">
+<meta property="og:title" content="Inbox Compass · page-369">
+<meta property="og:description" content="依規則和信心分數自動整理 Obsidian 收件匣，沒把握的筆記留給你確認。">
+<meta property="og:site_name" content="page-369">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#000,#f2f2f2);--mute:light-dark(#5e5e5e,#a3a3a3);--line:light-dark(#d6d6d6,#2c2c2c);--soft:light-dark(#f3f3f3,#181818);--red:#e4002b;--redink:light-dark(#c8002a,#ff4d6a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Archivo,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:.1em .35em}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+h1,h2,h3{font-family:Archivo,"Noto Sans TC",sans-serif;font-stretch:112%;font-weight:800;line-height:1.08;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(30px,4.4vw,48px)}
+h3{font-size:20px}
+p{margin:0 0 1em}
+
+/* header */
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:4px solid var(--ink)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.mark{display:inline-flex;align-items:center;gap:0;text-decoration:none;font-weight:900;font-stretch:125%;font-size:22px;letter-spacing:-.02em;line-height:1}
+.mark i{display:inline-block;width:.62em;height:.62em;background:var(--red);margin:0 .12em 0 .1em;transform:translateY(.04em)}
+.mark b{font-weight:900}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:10px 12px;font-weight:600;font-size:15px}
+nav a:hover{background:var(--soft)}
+
+/* hero */
+.hero{padding:clamp(36px,6vw,72px) 0 clamp(40px,6vw,80px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,64px);align-items:start}
+.kicker{color:var(--mute);font-weight:600;margin-bottom:18px}
+.hero h1{font-size:clamp(44px,6.6vw,84px);font-stretch:118%}
+.hero h1 span{display:block;font-family:"Noto Sans TC",sans-serif;font-stretch:100%;font-weight:900;font-size:.46em;margin-top:.35em;letter-spacing:0}
+.lede{font-size:18px;max-width:34em;margin:26px 0 30px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;font-weight:700;text-decoration:none;border:2px solid var(--ink)}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.btn:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.facts strong{display:block;color:var(--ink);font-size:22px;font-stretch:112%}
+
+/* demo board */
+.board{border:4px solid var(--ink);background:var(--bg)}
+.board-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:var(--ink);color:var(--bg);font-weight:700;flex-wrap:wrap}
+.board-head small{font-weight:500;opacity:.75}
+.presets{display:flex;gap:6px;flex-wrap:wrap;padding:14px 16px 0}
+.presets button{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.presets button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;padding:14px 16px}
+.form label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.form .full{grid-column:1/-1}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1.5px solid transparent;padding:10px 12px;border-radius:0;width:100%}
+input:focus,textarea:focus{border-color:var(--ink);outline:none}
+textarea{min-height:76px;resize:vertical}
+.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 22px;padding:18px 16px;border-top:4px solid var(--ink);align-items:center}
+.score{font-weight:900;font-stretch:125%;font-size:clamp(64px,10vw,112px);line-height:.85;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.score.low{color:var(--redink)}
+.verdict{font-weight:800;font-size:20px;line-height:1.3}
+.dest{font-family:ui-monospace,Consolas,monospace;font-size:15px;margin-top:6px;overflow-wrap:anywhere}
+.reasons{grid-column:1/-1;margin:14px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.reasons li{padding:5px 0;border-top:1px solid var(--line)}
+.thr{display:flex;align-items:center;gap:12px;padding:0 16px 16px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.thr input{width:auto;flex:1;min-width:140px;padding:0;accent-color:var(--red);min-height:44px;background:none}
+.thr output{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.rank{padding:0 16px 16px}
+.rank div{display:grid;grid-template-columns:7em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:13px;padding:3px 0}
+.rank span:nth-child(2){height:10px;background:var(--soft);position:relative}
+.rank span:nth-child(2) i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.rank .top span:nth-child(2) i{background:var(--red)}
+.rank span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.note-s{font-size:13px;color:var(--mute);padding:0 16px 14px;margin:0}
+
+/* bands */
+section.band{padding:clamp(56px,8vw,104px) 0;border-top:4px solid var(--ink)}
+.split{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,5vw,64px)}
+.split > div:first-child p{color:var(--mute);margin-top:16px;max-width:24em}
+
+/* scoring */
+.sig{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.sig > div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:20px;align-items:baseline;padding:18px 0;border-top:1px solid var(--line)}
+.sig > div:last-child{border-bottom:1px solid var(--line)}
+.sig b{font-size:clamp(40px,5vw,60px);font-weight:900;font-stretch:125%;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.sig h3{margin-bottom:4px}
+.sig p{margin:0;color:var(--mute)}
+.formula{margin-top:28px;padding:20px;background:var(--soft);border-left:6px solid var(--red)}
+.formula p:last-child{margin:0}
+
+/* features */
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.feat div{padding:20px 0;border-top:2px solid var(--ink)}
+.feat h3{margin-bottom:6px}
+.feat p{margin:0;color:var(--mute)}
+
+/* install */
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:18px;padding:20px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s);font-size:44px;font-weight:900;font-stretch:125%;line-height:.9;color:var(--red)}
+.steps p{margin:4px 0 0;color:var(--mute)}
+.path{margin-top:10px;display:block;padding:10px 12px;background:var(--soft);font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:anywhere;color:var(--ink)}
+
+/* catalog */
+.cat{border-top:4px solid var(--ink)}
+.cat div{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:16px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
+.cat b{font-size:30px;font-weight:900;font-stretch:125%;font-variant-numeric:tabular-nums}
+.cat strong{font-size:20px}
+.cat small{display:block;color:var(--mute);font-size:14px}
+.cat em{font-style:normal;font-weight:700;font-size:14px;padding:6px 10px;border:2px solid var(--ink)}
+.cat .next{color:var(--mute)}
+.cat .next em{border-color:var(--line);color:var(--mute)}
+
+/* faq */
+details{border-top:1px solid var(--line);padding:4px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700;font-size:18px;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";font-weight:900;font-size:24px;line-height:1;color:var(--red)}
+details[open] summary::after{content:"−"}
+summary::-webkit-details-marker{display:none}
+details p{color:var(--mute);max-width:44em}
+
+footer{background:var(--ink);color:var(--bg);padding:48px 0}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:end}
+footer .mark{font-size:44px}
+footer p{margin:10px 0 0;opacity:.7;font-size:14px}
+footer nav a:hover{background:transparent;text-decoration:underline}
+
+@media(max-width:900px){
+ .hero .wrap,.split{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+ .form{grid-template-columns:minmax(0,1fr)}
+ .feat{grid-template-columns:minmax(0,1fr)}
+ .result{grid-template-columns:minmax(0,1fr)}
+ .cat div{grid-template-columns:3em minmax(0,1fr)}
+ .cat em{grid-column:2;justify-self:start}
+ nav a{padding:10px 8px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="mark" href="#top" aria-label="page-369 首頁"><b>page</b><i aria-hidden="true"></i><b>369</b></a>
+  <nav aria-label="頁面導覽">
+   <a href="#demo">示範</a><a href="#score">怎麼算分</a><a href="#install">安裝</a><a href="#faq">問答</a><a href="#plugins">外掛目錄</a>
+  </nav>
+ </div>
+</header>
+
+<main id="top">
+<section class="hero">
+ <div class="wrap">
+  <div>
+   <p class="kicker">page-369 的第一款 Obsidian 外掛</p>
+   <h1>Inbox Compass<span>收件匣羅盤</span></h1>
+   <p class="lede">新筆記丟進收件匣，它照你訂的規則算出信心分數。有把握的自動歸檔，沒把握的放進「待整理」，等你點一下確認。</p>
+   <div class="btns">
+    <a class="btn main" href="https://github.com/EricChung24/inbox-compass/releases/latest">下載 0.1.0</a>
+    <a class="btn" href="#install">看安裝步驟</a>
+   </div>
+   <div class="facts">
+    <div><strong>0.92</strong>預設信心門檻</div>
+    <div><strong>4 種</strong>判斷線索</div>
+    <div><strong>一鍵</strong>復原上一次整理</div>
+   </div>
+  </div>
+
+  <div class="board" id="demo" aria-labelledby="demo-t">
+   <div class="board-head"><span id="demo-t">試試看：這則筆記會去哪裡？</span><small>改任何欄位，結果馬上更新</small></div>
+   <div class="presets" role="group" aria-label="範例筆記" id="presets"></div>
+   <div class="form">
+    <label>標題<input id="f-title" autocomplete="off"></label>
+    <label>type<input id="f-type" autocomplete="off" placeholder="例如 meeting"></label>
+    <label class="full">標籤（逗號分開）<input id="f-tags" autocomplete="off" placeholder="例如 meeting, 會議"></label>
+    <label class="full">內文<textarea id="f-body"></textarea></label>
+   </div>
+   <div class="result" aria-live="polite">
+    <div class="score" id="r-score">0.00</div>
+    <div><div class="verdict" id="r-verdict"></div><div class="dest" id="r-dest"></div></div>
+    <ul class="reasons" id="r-reasons"></ul>
+   </div>
+   <div class="thr"><label for="f-thr">信心門檻</label><input type="range" id="f-thr" min="0.5" max="1" step="0.01" value="0.92"><output id="o-thr" for="f-thr">0.92</output></div>
+   <div class="rank" id="r-rank" aria-label="各規則分數"></div>
+   <p class="note-s">示範用的是外掛內建的 5 條範例規則和同一套算分方式。</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="score">
+ <div class="wrap split">
+  <div>
+   <h2>分數從哪裡來</h2>
+   <p>每條規則看四種線索。越明確的線索分數越高，自己在筆記裡寫清楚的，永遠比猜的可靠。</p>
+  </div>
+  <div>
+   <div class="sig" id="sig"></div>
+   <div class="formula">
+    <p><strong>多個線索一起出現時</strong>，用「1 − 每個都沒中的機率相乘」合起來。</p>
+    <p>例如標籤 0.93 加一個關鍵字 0.5：1 − 0.07 × 0.5 = <strong>0.965</strong>，超過 0.92，自動歸檔。</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap split">
+  <div>
+   <h2>放心交給它整理</h2>
+   <p>每一步都看得到、退得回來。它只幫你搬，不會替你做決定。</p>
+  </div>
+  <div class="feat" id="feat"></div>
+ </div>
+</section>
+
+<section class="band" id="install">
+ <div class="wrap split">
+  <div>
+   <h2>在 Windows 上安裝</h2>
+   <p>大約兩分鐘。Mac 的步驟一樣，只是資料夾路徑不同。</p>
+  </div>
+  <ol class="steps" id="steps"></ol>
+ </div>
+</section>
+
+<section class="band" id="faq">
+ <div class="wrap split">
+  <div><h2>常見問題</h2></div>
+  <div id="qa"></div>
+ </div>
+</section>
+
+<section class="band" id="plugins">
+ <div class="wrap split">
+  <div>
+   <h2>page-369 外掛目錄</h2>
+   <p>page-369 做讓筆記自己長出秩序的 Obsidian 外掛。新的外掛完成後會加在這裡。</p>
+  </div>
+  <div class="cat">
+   <div><b>001</b><span><strong>Inbox Compass 收件匣羅盤</strong><small>收件匣自動分類、待整理佇列、帶引用搜尋、AI 規則檔</small></span><em>0.1.0 可下載</em></div>
+   <div class="next"><b>002</b><span><strong>製作中</strong><small>下一款外掛還在做</small></span><em>即將推出</em></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <div><span class="mark" aria-label="page-369"><b>page</b><i aria-hidden="true"></i><b>369</b></span><p>Inbox Compass 以 MIT 授權釋出。© 2026 page-369</p></div>
+  <nav aria-label="頁尾連結"><a href="https://github.com/EricChung24/inbox-compass">GitHub 原始碼</a><a href="#install">安裝</a><a href="#faq">問答</a></nav>
+ </div>
+</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// 和外掛內建的範例規則、算分方式相同
+const RULES = [
+ {name:"會議紀錄", target:"Areas/會議", tags:["meeting","會議"], keywords:["會議","議程","出席","決議"], types:["meeting"], pat:""},
+ {name:"讀書筆記", target:"Resources/閱讀", tags:["book","reading","讀書"], keywords:["作者","章節","書摘","讀後"], types:["book"], pat:""},
+ {name:"專案", target:"Projects", tags:["project","專案"], keywords:["里程碑","待辦","需求"], types:["project"], pat:""},
+ {name:"日記", target:"Journal", tags:["journal","日記"], keywords:["今天"], types:["journal"], pat:"^\\d{4}-\\d{2}-\\d{2}"},
+ {name:"想法", target:"Ideas", tags:["idea","靈感"], keywords:["想法","點子","如果可以"], types:["idea"], pat:""}
+];
+const PROTECTED = ["Core"], MARGIN = 0.05, REVIEW = "待整理";
+const S = {type:.97, tag:.93, pat:.9, kw1:.5, kwEach:.15, kwMax:.85, kwTitle:.1};
+const norm = s => s.trim().toLowerCase().replace(/^#/, "");
+const list = s => s.split(/[,，、\s]+/).map(norm).filter(Boolean);
+const combine = xs => 1 - xs.reduce((m, s) => m * (1 - s), 1);
+const r3 = n => Math.round(n * 1000) / 1000;
+const fmt = n => r3(n).toFixed(3).replace(/0$/, "");
+
+function scoreRule(rule, n){
+ const sig = [], why = [];
+ const t = rule.types.find(x => n.types.includes(x)); if (t){ sig.push(S.type); why.push(`type = ${t}`); }
+ const g = rule.tags.find(x => n.tags.some(y => y === x || y.startsWith(x + "/"))); if (g){ sig.push(S.tag); why.push(`標籤 #${g}`); }
+ if (rule.pat && new RegExp(rule.pat).test(n.title)){ sig.push(S.pat); why.push("檔名符合日期格式"); }
+ const ti = n.title.toLowerCase(), bo = n.body.toLowerCase();
+ const hits = [...new Set(rule.keywords.filter(k => ti.includes(k) || bo.includes(k)))];
+ if (hits.length){
+  let s = Math.min(S.kwMax, S.kw1 + S.kwEach * (hits.length - 1));
+  if (hits.some(k => ti.includes(k))) s = Math.min(S.kwMax, s + S.kwTitle);
+  sig.push(s); why.push(`關鍵字：${hits.join("、")}`);
+ }
+ return {rule, score: r3(combine(sig)), why};
+}
+
+function decide(n, thr){
+ const ranked = RULES.map(r => scoreRule(r, n)).filter(m => m.score > 0).sort((a, b) => b.score - a.score);
+ if (n.route) ranked.splice(0, ranked.length, {rule:{name:"手動指定 route", target:n.route}, score:1, why:["frontmatter 有 route 欄位"]});
+ const best = ranked[0], run = ranked[1];
+ if (!best) return {kind:"review", target:null, conf:0, why:["沒有任何規則符合"], ranked};
+ const why = [...best.why]; let kind = best.score >= thr ? "move" : "review";
+ if (kind === "review") why.push(`信心 ${best.score.toFixed(2)} 低於門檻 ${thr.toFixed(2)}`);
+ if (run && best.score - run.score < MARGIN){ kind = "review"; why.push(`和「${run.rule.name}」(${run.score.toFixed(2)}) 太接近，請你決定`); }
+ if (kind === "move" && PROTECTED.some(p => best.rule.target === p || best.rule.target.startsWith(p + "/"))){ kind = "review"; why.push("目標在受保護資料夾，需要你確認"); }
+ return {kind, target: best.rule.target, conf: best.score, why, ranked};
+}
+
+const PRESETS = [
+ {label:"週會", title:"週會 12-16", type:"", tags:"meeting", body:"議程：上線時程、分工。"},
+ {label:"讀書筆記", title:"原子習慣", type:"book", tags:"", body:"作者 James Clear。第一章：習慣是複利。"},
+ {label:"隨手想法", title:"流失預警", type:"", tags:"", body:"想到一個點子：會員流失前先自動關懷。"},
+ {label:"日記", title:"2026-12-17", type:"", tags:"日記", body:"今天把外掛裝起來了。"},
+ {label:"兩條規則打平", title:"專案會議", type:"", tags:"meeting, project", body:"專案會議，討論里程碑。"},
+ {label:"想放進 Core", title:"命名規範", type:"", tags:"", body:"route: Core/policies\n筆記命名一律用繁體中文。"}
+];
+
+const fields = ["f-title","f-type","f-tags","f-body"];
+function read(){
+ const body = $("f-body").value, m = /^route:\s*(.+)$/m.exec(body);
+ return {title:$("f-title").value, types:list($("f-type").value), tags:list($("f-tags").value), body, route: m ? m[1].trim().replace(/\/+$/, "") : ""};
+}
+function render(){
+ const thr = +$("f-thr").value; $("o-thr").textContent = thr.toFixed(2);
+ const d = decide(read(), thr);
+ const sc = $("r-score"); sc.textContent = fmt(d.conf); sc.classList.toggle("low", d.kind !== "move");
+ $("r-verdict").textContent = d.kind === "move" ? "自動歸檔" : "放進待整理，等你確認";
+ $("r-dest").textContent = d.kind === "move" ? `→ ${d.target}/` : `→ ${REVIEW}/` + (d.target ? `（建議：${d.target}）` : "（沒有建議）");
+ $("r-reasons").innerHTML = d.why.map(w => `<li>${esc(w)}</li>`).join("");
+ const all = RULES.map(r => d.ranked.find(m => m.rule === r) || {rule:r, score:0}).sort((a, b) => b.score - a.score);
+ const top = d.ranked[0]?.rule;
+ $("r-rank").innerHTML = all.map(m => `<div class="${m.rule === top ? "top" : ""}"><span>${esc(m.rule.name)}</span><span><i style="width:${m.score * 100}%"></i></span><span>${m.score.toFixed(2)}</span></div>`).join("");
+}
+function load(i){
+ const p = PRESETS[i];
+ $("f-title").value = p.title; $("f-type").value = p.type; $("f-tags").value = p.tags; $("f-body").value = p.body;
+ [...$("presets").children].forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+ render();
+}
+$("presets").innerHTML = PRESETS.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="false">${esc(p.label)}</button>`).join("");
+$("presets").addEventListener("click", e => { const b = e.target.closest("button"); if (b) load(+b.dataset.i); });
+[...fields, "f-thr"].forEach(id => $(id).addEventListener("input", () => { if (id !== "f-thr") [...$("presets").children].forEach(b => b.setAttribute("aria-pressed","false")); render(); }));
+
+$("sig").innerHTML = [
+ ["0.97","type 欄位","筆記的 frontmatter 寫了 type: meeting，就是你親口說它是會議紀錄。"],
+ ["0.93","標籤","#meeting、#meeting/weekly 這類標籤，子標籤也算。"],
+ ["0.90","檔名","用正規式比對檔名，例如 2026-12-17 這種日期就是日記。"],
+ ["0.50","關鍵字","第一個關鍵字 0.5，每多一個不同的 +0.15，出現在標題再 +0.1，最多 0.85。"]
+].map(([n, h, p]) => `<div><b>${n}</b><div><h3>${h}</h3><p>${p}</p></div></div>`).join("");
+
+$("feat").innerHTML = [
+ ["先預覽再搬","整理前跳出一張表，每則筆記會去哪、信心多少、為什麼，看清楚才按「開始整理」。"],
+ ["待整理佇列","沒把握的筆記集中在右側欄，附上建議位置。按「接受建議」或「放到別處…」。"],
+ ["拿不準就問","兩條規則分數差不到 0.05，就算都超過門檻，也交給你決定。"],
+ ["受保護資料夾","像 Core 這種重要的地方，自動分類不會直接搬進去，一定先問你。"],
+ ["一鍵復原","搬錯了？「復原上一次整理」把整批筆記搬回收件匣。"],
+ ["連結不會斷","搬檔用 Obsidian 內建的改名功能，其他筆記指向它的連結會跟著更新。"],
+ ["帶引用搜尋","搜尋筆記段落，選一筆就插入引用，附 [[筆記#標題]] 來源和行號。"],
+ ["給 AI 的規則檔","一鍵產生 AGENTS.md，Claude Code 或 Codex 會照你的分類規則做事、附上來源回答。"]
+].map(([h, p]) => `<div><h3>${h}</h3><p>${esc(p)}</p></div>`).join("");
+
+$("steps").innerHTML = [
+ ["下載並解壓縮","從 GitHub 下載 inbox-compass-0.1.0.zip，解壓縮後會有一個 inbox-compass 資料夾，裡面有 main.js、manifest.json、styles.css。",""],
+ ["開啟第三方外掛","打開 Obsidian，到「設定 → 第三方外掛」，按「開啟第三方外掛」。",""],
+ ["打開外掛資料夾","在「已安裝的外掛」旁邊按資料夾圖示，檔案總管會打開這個位置。沒有 plugins 資料夾就自己新增一個。","C:\\Users\\你的名字\\Documents\\你的筆記庫\\.obsidian\\plugins\\"],
+ ["放進資料夾","把整個 inbox-compass 資料夾放進去。","...\\.obsidian\\plugins\\inbox-compass\\main.js"],
+ ["啟用","回到 Obsidian，按外掛清單旁的重新整理圖示，找到 Inbox Compass，打開開關。左側欄會出現羅盤圖示。",""]
+].map(([h, p, c]) => `<li><div><h3>${h}</h3><p>${esc(p)}</p>${c ? `<code class="path">${esc(c)}</code>` : ""}</div></li>`).join("");
+
+$("qa").innerHTML = [
+ ["會不會亂搬我的筆記？","只有分數達到門檻的才會自動搬，其他都進待整理等你決定。預設門檻 0.92 很保守，而且每次整理前都可以先預覽，搬錯了也能一鍵復原。"],
+ ["規則要怎麼改？","到「設定 → Inbox Compass」。每條規則可以設定目標資料夾、type、標籤、關鍵字和檔名正規式，也能停用、排序或刪除。外掛附 5 條範例規則，改成你自己的就好。"],
+ ["某則筆記不想被整理？","在 frontmatter 寫 compass: skip。想直接指定位置，就寫 route: 資料夾路徑。"],
+ ["會用到網路或 AI 嗎？","不會。分類全部在你的電腦上算，不會上傳任何筆記。產生的 AGENTS.md 只是一份文字檔，要不要拿給 AI 讀由你決定。"],
+ ["可以自動整理新筆記嗎？","可以，在設定裡打開「新筆記自動整理」。它會等你停手一段時間（預設 30 秒）再整理，不會在你打字到一半時把筆記搬走。"],
+ ["手機版能用嗎？","外掛沒有使用電腦專屬的功能，應該可以在手機版執行，但還沒在手機上實際測試過。"]
+].map(([q, a]) => `<details><summary>${q}</summary><p>${esc(a)}</p></details>`).join("");
+
+load(0);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
