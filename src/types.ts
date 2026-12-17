@@ -58,6 +58,8 @@ export interface CompassSettings {
   autoRouteDelaySec: number;
   logFile: string;
   agentsFile: string;
+  handwriting: boolean;
+  seenTour: boolean;
 }
 
 /** 一次整理裡的一筆搬移，用來「復原」 */

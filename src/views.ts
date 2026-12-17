@@ -8,6 +8,21 @@ import type { RouteDecision } from "./types.ts";
 
 export const REVIEW_VIEW = "inbox-compass-review";
 
+/** 系統設定「減少動態效果」時就不播動畫 */
+export const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+/** 數字從 0 跳到目標值 */
+function countUp(el: HTMLElement, to: number) {
+  if (reducedMotion() || to <= 0) { el.setText(String(to)); return; }
+  const start = performance.now(), dur = 700;
+  const tick = () => {
+    const p = Math.max(0, Math.min(1, (performance.now() - start) / dur));
+    el.setText(String(Math.round(to * (1 - Math.pow(1 - p, 3)))));
+    if (p < 1) window.requestAnimationFrame(tick);
+  };
+  window.requestAnimationFrame(tick);
+}
+
 /** 選資料夾的小視窗 */
 export class FolderPicker extends FuzzySuggestModal<TFolder> {
   onPick: (folder: TFolder) => void;
@@ -47,11 +62,32 @@ export class ReviewView extends ItemView {
     this.render();
   }
 
+  /** 每日整理小報：今天歸檔幾則、連續天數、最活躍資料夾 */
+  private renderReport(root: HTMLElement) {
+    const r = this.plugin.report();
+    const box = root.createDiv({ cls: "ic-report" });
+    const cell = (n: number, label: string, cls = "") => {
+      const c = box.createDiv({ cls: `ic-stat ${cls}` });
+      const num = c.createDiv({ cls: "ic-num", text: "0" });
+      c.createDiv({ cls: "ic-lbl", text: label });
+      countUp(num, n);
+    };
+    cell(r.today, "今天歸檔");
+    cell(r.streak, "連續天數", r.streak >= 2 ? "is-hot" : "");
+    cell(r.week, "這 7 天");
+    const line = box.createDiv({ cls: "ic-report-line" });
+    if (r.topFolder) line.setText(`最活躍：${r.topFolder}（${r.topCount} 則）`);
+    else line.setText("今天還沒整理，丟幾則筆記進收件匣吧");
+    const wk = line.createEl("a", { cls: "ic-report-link", text: "產生週回顧" });
+    wk.onclick = () => this.plugin.writeWeeklyReview();
+  }
+
   render() {
     const root = this.contentEl;
     root.empty();
     root.addClass("inbox-compass-review");
     const s = this.plugin.settings;
+    root.toggleClass("ic-hand", s.handwriting);
     const files = this.app.vault
       .getMarkdownFiles()
       .filter((f) => isInFolder(f.path, s.reviewFolder))
@@ -61,34 +97,51 @@ export class ReviewView extends ItemView {
     head.createEl("h4", { text: `待整理（${files.length}）` });
     const btn = head.createEl("button", { text: "整理收件匣" });
     btn.onclick = () => this.plugin.openPreview();
+    this.renderReport(root);
 
     if (files.length === 0) {
-      root.createEl("p", { cls: "ic-empty", text: "目前沒有需要你確認的筆記。" });
+      const empty = root.createDiv({ cls: "ic-empty" });
+      empty.createDiv({ cls: "ic-empty-art" });
+      empty.createEl("p", { text: "目前沒有需要你確認的筆記。" });
+      empty.createEl("p", { cls: "ic-empty-sub", text: "收件匣有新筆記時，按上面的「整理收件匣」。" });
       return;
     }
 
-    for (const file of files) {
+    const dups = this.plugin.duplicates();
+    files.forEach((file, idx) => {
       const fm = this.app.metadataCache.getFileCache(file)?.frontmatter ?? {};
       const suggestion = String(fm[ROUTE_FIELDS.suggestion] ?? "");
       const conf = Number(fm[ROUTE_FIELDS.confidence] ?? 0);
       const reason = String(fm[ROUTE_FIELDS.reason] ?? "");
 
       const card = root.createDiv({ cls: "ic-card" });
+      card.style.setProperty("--ic-i", String(Math.min(idx, 12)));
+      const leave = (go: () => void) => {
+        card.addClass("is-leaving");
+        window.setTimeout(go, reducedMotion() ? 0 : 280);
+      };
       const title = card.createEl("a", { cls: "ic-title", text: file.basename });
       title.onclick = () => this.app.workspace.getLeaf(false).openFile(file);
       const meta = card.createDiv({ cls: "ic-meta" });
       meta.createSpan({ text: suggestion ? `建議：${suggestion}` : "沒有建議的資料夾" });
       meta.createSpan({ cls: "ic-conf", text: `信心 ${conf.toFixed(2)}` });
       if (reason) card.createDiv({ cls: "ic-reason", text: reason });
+      const dup = dups.get(file.path);
+      if (dup) {
+        const tip = card.createDiv({ cls: "ic-dup" });
+        tip.createSpan({ text: "可能重複：" });
+        const a = tip.createEl("a", { text: dup.replace(/\.md$/, "") });
+        a.onclick = () => { const f = this.app.vault.getAbstractFileByPath(dup); if (f instanceof TFile) void this.app.workspace.getLeaf("tab").openFile(f); };
+      }
 
       const actions = card.createDiv({ cls: "ic-actions" });
       if (suggestion) {
         const ok = actions.createEl("button", { cls: "mod-cta", text: "接受建議" });
-        ok.onclick = () => this.plugin.resolve(file, suggestion);
+        ok.onclick = () => leave(() => this.plugin.resolve(file, suggestion));
       }
       const other = actions.createEl("button", { text: "放到別處…" });
-      other.onclick = () => new FolderPicker(this.app, (f) => this.plugin.resolve(file, f.path)).open();
-    }
+      other.onclick = () => new FolderPicker(this.app, (f) => leave(() => this.plugin.resolve(file, f.path))).open();
+    });
   }
 }
 
@@ -96,14 +149,17 @@ export class ReviewView extends ItemView {
 export class PreviewModal extends Modal {
   decisions: RouteDecision[];
   onConfirm: () => void;
-  constructor(app: App, decisions: RouteDecision[], onConfirm: () => void) {
+  hand: boolean;
+  constructor(app: App, decisions: RouteDecision[], onConfirm: () => void, hand = true) {
     super(app);
+    this.hand = hand;
     this.decisions = decisions;
     this.onConfirm = onConfirm;
   }
   onOpen() {
     const { contentEl } = this;
     contentEl.addClass("inbox-compass-preview");
+    contentEl.toggleClass("ic-hand", this.hand);
     contentEl.createEl("h3", { text: "整理預覽" });
     const moves = this.decisions.filter((d) => d.kind === "move");
     const reviews = this.decisions.filter((d) => d.kind === "review");
@@ -118,14 +174,15 @@ export class PreviewModal extends Modal {
     const table = contentEl.createEl("table", { cls: "ic-table" });
     const hr = table.createEl("tr");
     ["筆記", "處理", "資料夾", "信心", "原因"].forEach((h) => hr.createEl("th", { text: h }));
-    for (const d of this.decisions) {
+    this.decisions.forEach((d, idx) => {
       const tr = table.createEl("tr", { cls: `ic-row-${d.kind}` });
+      tr.style.setProperty("--ic-i", String(Math.min(idx, 20)));
       tr.createEl("td", { text: d.note.basename });
       tr.createEl("td", { text: d.kind === "move" ? "自動歸檔" : d.kind === "review" ? "待整理" : "略過" });
       tr.createEl("td", { text: d.target ?? "—" });
       tr.createEl("td", { text: d.confidence.toFixed(2) });
       tr.createEl("td", { text: d.reasons.join("；") });
-    }
+    });
 
     const footer = contentEl.createDiv({ cls: "ic-footer" });
     const cancel = footer.createEl("button", { text: "取消" });

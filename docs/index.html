@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>page-369 · Inbox Compass</title>
+<title>page-369 · Obsidian 外掛</title>
 <meta name="claude:search" content="page-369 的產品頁，介紹它的第一款 Obsidian 外掛 Inbox Compass 收件匣羅盤。頁面上有可操作的分類示範：輸入一則筆記，就能看到它的信心分數、會被搬到哪個資料夾，或是進待整理佇列。白底黑字加紅色重點，像火車時刻表的整齊排版，另有功能說明、Windows 安裝步驟和常見問題。">
 <meta name="description" content="Inbox Compass：依規則和信心分數自動整理 Obsidian 收件匣，沒把握的筆記留給你確認。由 page-369 製作。">
 <meta property="og:title" content="Inbox Compass · page-369">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500..700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#000,#f2f2f2);--mute:light-dark(#5e5e5e,#a3a3a3);--line:light-dark(#d6d6d6,#2c2c2c);--soft:light-dark(#f3f3f3,#181818);--red:#e4002b;--redink:light-dark(#c8002a,#ff4d6a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -148,6 +148,240 @@ footer nav a:hover{background:transparent;text-decoration:underline}
  .cat em{grid-column:2;justify-self:start}
  nav a{padding:10px 8px;font-size:14px}
 }
+
+/* ---- 手寫風字體 ---- */
+:root{--hand:"Caveat","LXGW WenKai TC","Noto Sans TC",cursive;--body:"LXGW WenKai TC","Noto Sans TC",system-ui,sans-serif;--space:#070917}
+body{font-family:var(--body);font-size:17px;line-height:1.7}
+h1,h2,h3,.mark,.score,.sig b,.cat b,.steps li::before,.facts strong,.count{font-family:var(--hand);font-stretch:100%!important;letter-spacing:0}
+h1,h2{font-weight:700}h3{font-weight:700;font-size:21px}
+h2{font-size:clamp(36px,5vw,58px);line-height:1.05}
+.hero h1{font-size:clamp(52px,7.4vw,96px)}
+.hero h1 span{font-family:"LXGW WenKai TC",var(--body);font-weight:700;font-size:.42em}
+.mark{font-size:30px;font-weight:700}.mark b{font-weight:700}
+footer .mark{font-size:56px}
+.score{font-weight:700;letter-spacing:0;font-size:clamp(76px,11vw,124px)}
+.sig b,.cat b,.facts strong{font-weight:700}
+.cat b{font-size:38px}.facts strong{font-size:30px}
+nav a,.btn,summary,.verdict,.presets button{font-family:var(--body)}
+/* ---- 動態效果 ---- */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .8s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+.reveal.in{opacity:1;transform:none}
+.split-ch{display:inline-block;opacity:0;transform:translateY(.5em) rotate(6deg);animation:rise .7s cubic-bezier(.2,.8,.2,1.2) forwards;animation-delay:calc(var(--i)*45ms + .15s)}
+@keyframes rise{to{opacity:1;transform:none}}
+.btn{transition:transform .25s cubic-bezier(.2,.8,.2,1.4),box-shadow .25s,background .2s}
+.btn:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 8px 0 -2px var(--ink)}
+.btn.main:hover{box-shadow:0 8px 24px -6px rgba(228,0,43,.6)}
+header{transition:box-shadow .3s,background .3s}
+header.scrolled{box-shadow:0 10px 30px -18px rgba(0,0,0,.5)}
+.mark i{transition:transform .6s cubic-bezier(.2,.8,.2,1.4)}
+.mark:hover i{transform:translateY(.04em) rotate(225deg) scale(1.15)}
+.rank i{transition:width .55s cubic-bezier(.2,.8,.2,1)}
+.verdict,.dest{transition:opacity .25s}.swap{opacity:0}
+.presets button{transition:transform .2s,background .2s,color .2s}.presets button:hover{transform:translateY(-2px)}
+.feat div,.sig>div{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.feat div:hover{transform:translateX(6px)}
+details p{animation:none}details[open] p{animation:drop .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+summary::after{transition:transform .3s}details[open] summary::after{transform:rotate(45deg)}
+.cat>div{transition:background .3s,padding .3s}
+.cat>a{color:inherit;text-decoration:none}
+.cat>a:hover>div,.cat>div:not(.next):hover{background:var(--soft)}
+/* ---- 品牌開場（星空） ---- */
+.brand{position:relative;background:var(--space);color:#eef1ff;overflow:hidden;isolation:isolate;padding:clamp(64px,10vw,140px) 0 clamp(56px,8vw,110px);border-bottom:4px solid var(--ink)}
+.brand canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.brand .kicker{color:#aab3e8}
+.brand h1{font-size:clamp(58px,9vw,132px);line-height:.95;max-width:9em}
+.brand h1 em{font-style:normal;color:#ff5c7a}
+.brand .lede{color:#cfd5f7;max-width:30em}
+.pcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:40px;max-width:900px}
+.pcard{display:block;text-decoration:none;color:inherit;padding:22px 22px 20px;border:2px solid rgba(255,255,255,.22);background:rgba(10,13,35,.55);backdrop-filter:blur(6px);transition:transform .4s cubic-bezier(.2,.8,.2,1.3),border-color .3s,box-shadow .4s}
+.pcard:hover{transform:translateY(-6px) rotate(-.6deg);border-color:#ff5c7a;box-shadow:0 18px 40px -18px rgba(255,92,122,.7)}
+.pcard b{font-family:var(--hand);font-size:34px;color:#ff5c7a;line-height:1}
+.pcard strong{display:block;font-family:var(--hand);font-size:30px;line-height:1.1;margin:6px 0}
+.pcard small{color:#b8c0ee;font-size:15px}
+.brand .facts{border-color:rgba(255,255,255,.2);color:#aab3e8}.brand .facts strong{color:#fff}
+/* ---- 星系關聯圖區 ---- */
+section.galaxy{background:var(--space);color:#eef1ff;border-top:4px solid var(--ink)}
+section.galaxy .split>div:first-child p{color:#b8c0ee}
+.gbox{border:2px solid rgba(255,255,255,.22);background:#04050b;position:relative}
+.gbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-bottom:1px solid rgba(255,255,255,.14)}
+.gbar button,.gbar select,.gbar input{font:inherit;font-size:15px;min-height:40px;padding:0 12px;background:rgba(255,255,255,.06);color:#eef1ff;border:1.5px solid rgba(255,255,255,.18);border-radius:999px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.gbar button:hover{transform:translateY(-2px);border-color:#fff}
+.gbar button[aria-pressed=true]{background:#ff5c7a;border-color:#ff5c7a;color:#fff}
+.gbar input{cursor:text;width:9em;border-radius:999px}
+.gbar select option{color:#000}
+.gstyles{display:flex;flex-wrap:wrap;gap:6px}
+.gstage{height:clamp(420px,62vh,640px);position:relative;touch-action:none}
+.gstage canvas{display:block;outline:none}
+.gtoast{position:absolute;left:50%;top:22px;transform:translate(-50%,-10px);font-family:var(--hand);font-size:34px;color:#fff;text-shadow:0 0 24px rgba(140,160,255,.9);opacity:0;pointer-events:none;transition:opacity .4s,transform .6s cubic-bezier(.2,.8,.2,1.3)}
+.gtoast.on{opacity:1;transform:translate(-50%,0)}
+.glegend{display:flex;flex-wrap:wrap;gap:6px;padding:12px;border-top:1px solid rgba(255,255,255,.14)}
+.glegend button{font:inherit;font-size:14px;background:none;border:1px solid rgba(255,255,255,.16);color:#dfe4ff;border-radius:999px;padding:4px 12px 4px 8px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;opacity:0;transform:translateY(8px);animation:rise .5s forwards;animation-delay:calc(var(--i)*60ms + .6s);transition:border-color .2s}
+.glegend button:hover{border-color:hsl(var(--h),90%,70%)}
+.glegend i{width:10px;height:10px;border-radius:50%;background:hsl(var(--h),80%,65%);box-shadow:0 0 10px hsl(var(--h),90%,60%)}
+.ghint{font-size:14px;color:#9aa3d6;padding:0 12px 12px;margin:0}
+.gfeat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:36px}
+.gfeat div{padding:18px 0;border-top:2px solid rgba(255,255,255,.3)}
+.gfeat p{margin:4px 0 0;color:#b8c0ee}
+.galaxy .btn{border-color:#fff;color:#fff}.galaxy .btn.main{border-color:#ff5c7a;background:#ff5c7a}
+.galaxy .steps li::before{color:#ff5c7a}.galaxy .path{background:rgba(255,255,255,.08);color:#eef1ff}
+.galaxy .btns{margin-top:22px}
+.copy{font-size:14px;opacity:.75}
+@media(max-width:900px){.pcards,.gfeat{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.reveal,.split-ch,.glegend button{opacity:1!important;transform:none!important;animation:none!important}}
+
+/* ---- 亮點 ---- */
+section.hl{background:var(--soft)}
+.hlstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:8px 0 44px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.hlstats div{padding:20px 16px;border-right:1px solid var(--line)}.hlstats div:last-child{border-right:0}
+.hlstats strong{display:block;font-family:var(--hand);font-size:clamp(40px,5.2vw,64px);line-height:1;color:var(--redink)}
+.hlstats span{font-size:15px;color:var(--mute)}
+.hlgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.hlc{background:var(--bg);border:2px solid var(--ink);border-radius:18px;padding:18px 18px 16px;transition:transform .35s cubic-bezier(.2,.8,.2,1.3),box-shadow .35s}
+.hlc:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 14px 0 -4px var(--ink)}
+.hlc .ico{height:84px;border-radius:12px;position:relative;overflow:hidden;margin-bottom:14px;background:#070917}
+.hlc.c .ico{background:light-dark(#fff3ee,#24140f)}
+.hlc h3{font-size:25px;margin:0 0 4px}
+.hlc p{font-size:15px;color:var(--mute);margin:0}
+.hlc small{display:inline-block;font-size:12px;letter-spacing:.06em;border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin-bottom:8px;color:var(--mute)}
+.ico i{position:absolute;display:block}
+/* 時間回放：點一顆顆亮起 */
+.i-time i{width:8px;height:8px;border-radius:50%;background:#9fb6ff;box-shadow:0 0 10px #7fa2ff;opacity:0;animation:born 4s infinite}
+.i-time i:nth-child(1){left:22%;top:40%}.i-time i:nth-child(2){left:38%;top:62%;animation-delay:.4s}.i-time i:nth-child(3){left:50%;top:30%;animation-delay:.8s;background:#ff8aa0;box-shadow:0 0 10px #ff5c7a}.i-time i:nth-child(4){left:64%;top:55%;animation-delay:1.2s}.i-time i:nth-child(5){left:76%;top:36%;animation-delay:1.6s;background:#ffd36b;box-shadow:0 0 10px #ffb03b}
+.i-time i:nth-child(6){left:10%;right:10%;bottom:10px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);opacity:1;animation:none}
+.i-time i:nth-child(6)::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#7fa2ff,#ff5c7a);animation:fillbar 4s linear infinite}
+@keyframes born{0%{opacity:0;transform:scale(0)}12%{opacity:1;transform:scale(1.6)}22%,85%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes fillbar{0%{width:0}60%,100%{width:100%}}
+/* 最近修改會發光 */
+.i-glow i:nth-child(1){left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:#ff9d6b}
+.i-glow i:nth-child(2){left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,110,.75),rgba(255,150,80,0) 70%);animation:breathe 2.2s ease-in-out infinite}
+.i-glow i:nth-child(3){left:24%;top:30%;width:9px;height:9px;border-radius:50%;background:#7fa2ff;opacity:.7}.i-glow i:nth-child(4){left:74%;top:66%;width:7px;height:7px;border-radius:50%;background:#9fe3a8;opacity:.7}
+@keyframes breathe{0%,100%{transform:scale(.7);opacity:.6}50%{transform:scale(1.15);opacity:1}}
+/* 流浪彗星 */
+.i-comet i:nth-child(1){width:10px;height:10px;border-radius:50%;background:#bfe9ff;box-shadow:0 0 12px #7fc8ff;animation:comet 3.2s linear infinite}
+.i-comet i:nth-child(1)::after{content:"";position:absolute;right:6px;top:3px;width:70px;height:4px;border-radius:2px;background:linear-gradient(270deg,rgba(170,230,255,.8),rgba(120,180,255,0))}
+.i-comet i:nth-child(2){left:30%;top:20%;width:3px;height:3px;background:#fff;border-radius:50%}.i-comet i:nth-child(3){left:70%;top:70%;width:2px;height:2px;background:#fff;border-radius:50%}
+@keyframes comet{0%{left:-20%;top:70%;transform:rotate(-18deg)}100%{left:115%;top:20%;transform:rotate(-18deg)}}
+/* 存成圖片 */
+.i-shot i:nth-child(1){left:50%;top:50%;width:58px;height:40px;margin:-18px 0 0 -29px;border:3px solid #eef1ff;border-radius:9px}
+.i-shot i:nth-child(2){left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:3px solid #eef1ff;border-radius:50%;margin-top:-7px}
+.i-shot i:nth-child(3){left:50%;top:50%;width:16px;height:7px;margin:-25px 0 0 -18px;background:#eef1ff;border-radius:3px 3px 0 0}
+.i-shot i:nth-child(4){inset:0;background:#fff;opacity:0;animation:flash 2.6s infinite}
+@keyframes flash{0%,62%{opacity:0}66%{opacity:.85}100%{opacity:0}}
+/* 每日小報 */
+.i-bars i{bottom:16px;width:18px;border-radius:5px 5px 2px 2px;background:var(--red);transform-origin:50% 100%;animation:grow 2.8s cubic-bezier(.2,.8,.2,1.2) infinite}
+.i-bars i:nth-child(1){left:28%;height:24px}.i-bars i:nth-child(2){left:44%;height:40px;animation-delay:.15s}.i-bars i:nth-child(3){left:60%;height:56px;animation-delay:.3s;background:#e8833a}
+@keyframes grow{0%{transform:scaleY(.1)}35%,85%{transform:scaleY(1)}100%{transform:scaleY(.1)}}
+/* 連續天數：火焰 */
+.i-flame i:nth-child(1){left:50%;top:50%;width:30px;height:42px;margin:-24px 0 0 -15px;background:#e8833a;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;transform-origin:50% 100%;animation:flick 1.1s ease-in-out infinite}
+.i-flame i:nth-child(2){left:50%;top:50%;width:14px;height:20px;margin:-2px 0 0 -7px;background:#ffd36b;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;transform-origin:50% 100%;animation:flick 1.1s ease-in-out infinite reverse}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-5deg)}50%{transform:scale(.88,1.12) rotate(5deg)}}
+/* 重複筆記 */
+.i-dup i{left:50%;top:50%;width:46px;height:56px;margin:-28px 0 0 -23px;border:2.5px solid var(--ink);border-radius:6px;background:var(--bg)}
+.i-dup i:nth-child(1){animation:dupL 2.8s ease-in-out infinite}.i-dup i:nth-child(2){animation:dupR 2.8s ease-in-out infinite;border-color:var(--red)}
+.i-dup i:nth-child(3){left:50%;top:14px;width:auto;height:auto;margin:0 0 0 22px;border:0;background:none;font-style:normal;font-weight:900;color:var(--red);font-size:20px;opacity:0;animation:warn 2.8s ease infinite}
+@keyframes dupL{0%,100%{transform:translateX(-26px) rotate(-6deg)}45%,70%{transform:translateX(-6px) rotate(-3deg)}}
+@keyframes dupR{0%,100%{transform:translateX(26px) rotate(6deg)}45%,70%{transform:translateX(6px) rotate(3deg)}}
+@keyframes warn{0%,40%{opacity:0;transform:scale(.4)}55%,75%{opacity:1;transform:scale(1)}100%{opacity:0}}
+/* 週回顧：一行行寫出來 */
+.i-week i{left:30%;height:5px;border-radius:3px;background:var(--ink);opacity:.75;transform-origin:0 50%;animation:write 3.2s ease infinite}
+.i-week i:nth-child(1){top:18px;width:40%;background:var(--red);opacity:1}.i-week i:nth-child(2){top:34px;width:34%;animation-delay:.3s}.i-week i:nth-child(3){top:48px;width:28%;animation-delay:.6s}.i-week i:nth-child(4){top:62px;width:36%;animation-delay:.9s}
+.i-week i:nth-child(5){left:20%;top:12px;bottom:12px;width:60%;height:auto;background:none;border:2px solid var(--line);border-radius:6px;opacity:1;animation:none}
+@keyframes write{0%{transform:scaleX(0)}30%,85%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+/* 前後對照 */
+.ba{margin-top:52px}
+.ba h3{font-size:clamp(28px,3.4vw,40px);margin-bottom:6px}
+.ba>p{color:var(--mute);margin-bottom:16px}
+.bawrap{position:relative;height:340px;border:2px solid var(--ink);border-radius:18px;overflow:hidden;user-select:none;touch-action:pan-y;--x:50%}
+.balayer{position:absolute;inset:0;padding:16px 18px}
+.bafter{clip-path:inset(0 0 0 var(--x));background:var(--bg)}
+.bbefore{background:light-dark(#f7f2ea,#17140f)}
+.balabel{position:absolute;top:12px;font-family:var(--hand);font-size:30px;font-weight:700;z-index:2;pointer-events:none}
+.bbefore .balabel{left:18px}.bafter .balabel{right:18px;color:var(--redink)}
+.mess span{position:absolute;padding:6px 12px;background:light-dark(#fff,#262119);border:1.5px solid var(--line);border-radius:8px;font-size:14px;box-shadow:0 3px 0 -1px var(--line);white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:52px}
+.cols div{border-top:3px solid var(--ink);padding-top:8px}
+.cols b{display:block;font-family:var(--hand);font-size:24px;margin-bottom:6px}
+.cols span{display:block;font-size:13.5px;padding:4px 8px;margin:4px 0;border-radius:6px;background:var(--soft)}
+.cols span.r{background:light-dark(#fff3ee,#2a1712);border:1px dashed var(--red)}
+.bahandle{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:var(--red);z-index:3;pointer-events:none}
+.bahandle::after{content:"⇆";position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 6px 18px rgba(228,0,43,.4)}
+.bawrap input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:4;margin:0}
+.bawrap:focus-within{outline:3px solid var(--red);outline-offset:3px}
+@media(max-width:900px){.hlgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hlstats{grid-template-columns:repeat(2,minmax(0,1fr))}.hlstats div:nth-child(2){border-right:0}.cols{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:46px}.bawrap{height:470px}}
+@media(max-width:520px){.hlgrid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.ico i,.ico i::after{animation:none!important;opacity:1}}
+/* 星系 demo：時間回放面板 */
+.gtl{position:absolute;left:50%;bottom:16px;transform:translate(-50%,12px);min-width:230px;padding:8px 18px 10px;border-radius:14px;text-align:center;background:rgba(10,13,35,.75);border:1px solid rgba(255,255,255,.16);color:#eef1ff;opacity:0;pointer-events:none;transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1.3)}
+.gtl.on{opacity:1;transform:translate(-50%,0)}
+.gtl b{display:block;font-family:var(--hand);font-size:30px;line-height:1.1}
+.gtl span{display:block;font-size:13px;color:#aab3e8;margin:2px 0 7px}
+.gtl i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+.gtl u{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fa2ff,#ff5c7a)}
+.fontnote{font-size:13px;opacity:.7;margin-top:6px}
+
+/* ---- 使用教學 ---- */
+.gtabs{display:inline-flex;gap:4px;padding:4px;border:2px solid var(--ink);border-radius:999px;margin:6px 0 26px}
+.gtabs button{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer;transition:background .25s,color .25s}
+.gtabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.gpanel[hidden]{display:none}
+.gpanel{animation:gin .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes gin{from{opacity:0;transform:translateY(14px)}}
+.lesson{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;padding:22px 0;border-top:1px solid var(--line);align-items:start}
+.lesson .ill{height:110px;border:2px solid var(--ink);border-radius:14px;position:relative;overflow:hidden;background:var(--soft)}
+.lesson h3{font-size:26px;margin:2px 0 6px}
+.lesson h3 small{font-family:var(--body);font-size:14px;color:var(--redink);display:block;margin-bottom:2px;letter-spacing:.04em}
+.lesson ol,.lesson ul{margin:6px 0 0;padding-left:1.3em;color:var(--mute)}
+.lesson li{margin:3px 0}
+.lesson kbd{font-family:var(--body);font-size:.88em;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 .4em;background:var(--bg);color:var(--ink)}
+.lesson b{color:var(--ink)}
+.ill i{position:absolute;display:block}
+/* 1 安裝：資料夾掉進 plugins */
+.ill-install i:nth-child(1){left:28px;right:28px;bottom:14px;height:44px;border:2px solid var(--ink);border-radius:4px 10px 10px 10px}
+.ill-install i:nth-child(1)::before{content:"";position:absolute;left:-2px;top:-12px;width:42px;height:12px;border:2px solid var(--ink);border-bottom:0;border-radius:6px 6px 0 0}
+.ill-install i:nth-child(2){left:58px;width:34px;height:26px;background:var(--red);border-radius:3px 6px 6px 6px;animation:fdrop 2.6s cubic-bezier(.5,0,.6,1) infinite}
+@keyframes fdrop{0%{top:-30px;transform:rotate(-12deg)}55%{top:52px;transform:rotate(4deg)}70%,100%{top:52px;transform:none;opacity:0}}
+/* 2 打開：圖示被按下、出現面板 */
+.ill-open i:nth-child(1){left:12px;top:12px;bottom:12px;width:26px;border-right:2px solid var(--line)}
+.ill-open i:nth-child(2){left:16px;top:30px;width:18px;height:18px;border-radius:50%;border:2.5px solid var(--red);animation:tap 2.8s ease infinite}
+.ill-open i:nth-child(3){left:48px;right:12px;top:12px;bottom:12px;border-radius:8px;background:var(--ink);opacity:0;transform:scale(.9);animation:pop 2.8s ease infinite}
+@keyframes tap{0%,20%{transform:scale(1)}28%{transform:scale(.75)}36%,100%{transform:scale(1)}}
+@keyframes pop{0%,30%{opacity:0;transform:scale(.9)}45%,85%{opacity:1;transform:none}100%{opacity:0}}
+/* 3 設定：開關 */
+.ill-set i{left:24px;right:24px;height:16px;border-radius:8px;background:var(--line)}
+.ill-set i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--ink);animation:tg 3s ease-in-out infinite}
+.ill-set i:nth-child(1){top:22px}.ill-set i:nth-child(2){top:48px}.ill-set i:nth-child(2)::after{animation-delay:.6s}.ill-set i:nth-child(3){top:74px}.ill-set i:nth-child(3)::after{animation-delay:1.2s}
+@keyframes tg{0%,30%{left:2px}50%,80%{left:calc(100% - 14px);background:var(--red)}100%{left:2px}}
+/* 4a 收件匣：卡片分流 */
+.ill-sort i{width:30px;height:18px;border-radius:4px;border:2px solid var(--ink);background:var(--bg);left:12px;top:46px;animation:sortA 3s ease-in-out infinite}
+.ill-sort i:nth-child(2){animation-name:sortB;animation-delay:1s}.ill-sort i:nth-child(3){animation-name:sortA;animation-delay:2s;border-color:var(--red)}
+.ill-sort i:nth-child(4),.ill-sort i:nth-child(5){left:auto;right:14px;width:38px;height:28px;border-radius:4px;animation:none;background:none}
+.ill-sort i:nth-child(4){top:14px}.ill-sort i:nth-child(5){top:66px;border-style:dashed;border-color:var(--red)}
+@keyframes sortA{0%{transform:none;opacity:0}15%{opacity:1}60%,100%{transform:translate(85px,-30px);opacity:0}}
+@keyframes sortB{0%{transform:none;opacity:0}15%{opacity:1}60%,100%{transform:translate(85px,22px);opacity:0}}
+/* 4b 星系：星球繞行 */
+.ill-orbit{background:#070917!important}
+.ill-orbit i:nth-child(1){left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#ffd36b;box-shadow:0 0 18px #ffb03b}
+.ill-orbit i:nth-child(2),.ill-orbit i:nth-child(3){left:50%;top:50%;width:84px;height:84px;margin:-42px;border-radius:50%;border:1px dashed rgba(255,255,255,.25);animation:orb 5s linear infinite}
+.ill-orbit i:nth-child(3){width:56px;height:56px;margin:-28px;animation-duration:3s;animation-direction:reverse}
+.ill-orbit i:nth-child(2)::after,.ill-orbit i:nth-child(3)::after{content:"";position:absolute;top:-5px;left:50%;margin-left:-5px;width:10px;height:10px;border-radius:50%;background:#7fa2ff;box-shadow:0 0 10px #7fa2ff}
+.ill-orbit i:nth-child(3)::after{background:#ff5c7a;box-shadow:0 0 10px #ff5c7a;width:8px;height:8px;margin-left:-4px;top:-4px}
+@keyframes orb{to{transform:rotate(360deg)}}
+/* 4c 點星球：游標點一下，星球放大 */
+.ill-click{background:#070917!important}
+.ill-click i:nth-child(1){left:62px;top:40px;width:22px;height:22px;border-radius:50%;background:#7fa2ff;box-shadow:0 0 14px #7fa2ff;animation:zoomp 3s ease infinite}
+.ill-click i:nth-child(2){left:86px;top:64px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:16px solid #fff;transform:rotate(-30deg);animation:cur 3s ease infinite}
+.ill-click i:nth-child(3){right:10px;bottom:10px;width:54px;height:30px;border-radius:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);opacity:0;animation:cardin 3s ease infinite}
+@keyframes zoomp{0%,30%{transform:scale(1)}50%,85%{transform:scale(1.7)}100%{transform:scale(1)}}
+@keyframes cur{0%{transform:translate(30px,30px) rotate(-30deg)}25%{transform:rotate(-30deg)}32%{transform:rotate(-30deg) scale(.8)}40%,100%{transform:rotate(-30deg)}}
+@keyframes cardin{0%,45%{opacity:0;transform:translateY(8px)}60%,90%{opacity:1;transform:none}100%{opacity:0}}
+/* 4d 復原 */
+.ill-undo i:nth-child(1){left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;border:3px solid var(--ink);border-right-color:transparent;animation:und 2.6s ease-in-out infinite}
+.ill-undo i:nth-child(2){left:50%;top:50%;width:0;height:0;margin:-37px 0 0 18px;border:8px solid transparent;border-top-color:var(--ink);transform-origin:-18px 37px;animation:und 2.6s ease-in-out infinite}
+@keyframes und{0%,20%{transform:rotate(0)}70%,100%{transform:rotate(-300deg)}}
+.gnote{margin-top:20px;font-size:15px;color:var(--mute)}
+@media(max-width:600px){.lesson{grid-template-columns:minmax(0,1fr)}.lesson .ill{max-width:240px}}
+@media(prefers-reduced-motion:reduce){.gpanel,.ill i,.ill i::after,.ill i::before{animation:none!important}.ill-sort i,.ill-open i:nth-child(3),.ill-click i:nth-child(3){opacity:1}}
 </style>
 </head>
 <body>
@@ -155,17 +389,108 @@ footer nav a:hover{background:transparent;text-decoration:underline}
  <div class="wrap">
   <a class="mark" href="#top" aria-label="page-369 首頁"><b>page</b><i aria-hidden="true"></i><b>369</b></a>
   <nav aria-label="頁面導覽">
-   <a href="#demo">示範</a><a href="#score">怎麼算分</a><a href="#install">安裝</a><a href="#faq">問答</a><a href="#plugins">外掛目錄</a>
+   <a href="#highlights">亮點</a><a href="#galaxy">星系關聯圖</a><a href="#compass">收件匣羅盤</a><a href="#guide">使用教學</a><a href="#faq">問答</a><a href="#plugins">外掛目錄</a>
   </nav>
  </div>
 </header>
 
 <main id="top">
-<section class="hero">
+<section class="brand" id="brand">
+ <canvas id="bg-galaxy" aria-hidden="true"></canvas>
+ <div class="wrap">
+  <p class="kicker reveal">page-369・Obsidian 外掛工作室</p>
+  <h1 class="split-me">讓筆記自己<br><em>長出秩序</em></h1>
+  <p class="lede reveal" style="--d:.5s">page-369 做小而精準的 Obsidian 外掛：幫你把新筆記放對地方，再把整個筆記庫畫成一片可以飛進去的星空。</p>
+  <div class="pcards">
+   <a class="pcard reveal" style="--d:.7s" href="#galaxy"><b>002</b><strong>Galaxy Graph 星系關聯圖</strong><small>筆記變星球、資料夾變星系，6 種星系樣式，點一下就飛過去。</small></a>
+   <a class="pcard reveal" style="--d:.85s" href="#compass"><b>001</b><strong>Inbox Compass 收件匣羅盤</strong><small>收件匣自動分類、待整理佇列、帶引用搜尋、AI 規則檔。</small></a>
+  </div>
+  <div class="facts reveal" style="--d:1s">
+   <div><strong class="count" data-to="2">0</strong>款外掛</div>
+   <div><strong class="count" data-to="6">0</strong>種星系樣式</div>
+   <div><strong class="count" data-to="100" data-suffix="%">0</strong>在你自己的電腦上運作</div>
+  </div>
+ </div>
+</section>
+
+<section class="band hl" id="highlights">
+ <div class="wrap">
+  <div class="split">
+   <div class="reveal"><p class="kicker">亮點</p><h2>不只是整理，<br>還讓人想打開</h2></div>
+   <div class="reveal" style="--d:.1s"><p>兩款外掛都加了一些小驚喜：會回放的星空、會發光的星球、會冒火焰的整理紀錄。全部在你自己的電腦上運作，不用註冊帳號。</p></div>
+  </div>
+  <div class="hlstats reveal">
+   <div><strong class="count" data-to="10000">0</strong><span>篇筆記實測，星空照樣順順地轉</span></div>
+   <div><strong class="count" data-to="48">0</strong><span>項自動測試，每次改版都跑一遍</span></div>
+   <div><strong class="count" data-to="8">0</strong><span>個新亮點，下面一個個看</span></div>
+   <div><strong class="count" data-to="0">0</strong><span>個要註冊的帳號</span></div>
+  </div>
+  <div class="hlgrid"><div class="hlc g reveal" style="--d:0s"><div class="ico i-time" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><small>星系關聯圖</small><h3>時間回放</h3><p>按一下，星空清空後照建立先後一顆顆亮起，看筆記庫怎麼長出星系。</p></div><div class="hlc g reveal" style="--d:0.06s"><div class="ico i-glow" aria-hidden="true"><i></i><i></i><i></i><i></i></div><small>星系關聯圖</small><h3>最近修改會發光</h3><p>這週改過的筆記，星球外圍有暖色光暈在呼吸，一眼看出你最近在忙什麼。</p></div><div class="hlc g reveal" style="--d:0.12s"><div class="ico i-comet" aria-hidden="true"><i></i><i></i><i></i></div><small>星系關聯圖</small><h3>流浪彗星</h3><p>還沒有任何連結的筆記，變成拖著尾巴的彗星，提醒你幫它找朋友。</p></div><div class="hlc g reveal" style="--d:0.18s"><div class="ico i-shot" aria-hidden="true"><i></i><i></i><i></i><i></i></div><small>星系關聯圖</small><h3>存成圖片</h3><p>相機按鈕把眼前的星空存成 PNG，附上日期，拿去當桌布或分享都好。</p></div><div class="hlc c reveal" style="--d:0.24s"><div class="ico i-bars" aria-hidden="true"><i></i><i></i><i></i></div><small>收件匣羅盤</small><h3>每日整理小報</h3><p>今天歸檔幾則、這 7 天幾則、哪個資料夾最活躍，數字會跳出來。</p></div><div class="hlc c reveal" style="--d:0.3s"><div class="ico i-flame" aria-hidden="true"><i></i><i></i></div><small>收件匣羅盤</small><h3>連續整理天數</h3><p>連續兩天以上有整理，數字旁會冒出小火焰，讓整理變成習慣。</p></div><div class="hlc c reveal" style="--d:0.36s"><div class="ico i-dup" aria-hidden="true"><i></i><i></i><i>!</i></div><small>收件匣羅盤</small><h3>重複筆記提示</h3><p>收件匣裡和別處同名的筆記，就算分數夠高也先停下來問你。</p></div><div class="hlc c reveal" style="--d:0.42s"><div class="ico i-week" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><small>收件匣羅盤</small><h3>一鍵週回顧</h3><p>把這 7 天的整理寫成一篇筆記：數字、最活躍資料夾、清單和下週待辦。</p></div></div>
+  <div class="ba reveal">
+   <h3>整理前、整理後</h3>
+   <p>拖曳中間的紅色把手，看收件匣羅盤按一下會發生什麼事。</p>
+   <div class="bawrap" id="ba">
+    <div class="balayer bbefore"><span class="balabel">整理前</span><div class="mess"><span style="left:8%;top:66%;transform:rotate(-4deg)">週會 12-16</span><span style="left:46%;top:54%;transform:rotate(3deg)">原子習慣 讀書筆記</span><span style="left:22%;top:30%;transform:rotate(2deg)">新官網改版 想法</span><span style="left:62%;top:34%;transform:rotate(-3deg)">客戶訪談 B</span><span style="left:74%;top:72%;transform:rotate(5deg)">打包清單</span><span style="left:30%;top:80%;transform:rotate(-2deg)">2026-12-17</span><span style="left:54%;top:82%;transform:rotate(4deg)">一對一 阿哲</span><span style="left:10%;top:42%;transform:rotate(3deg)">語音轉筆記</span><span style="left:70%;top:50%;transform:rotate(-5deg)">週會 12-16 (1)</span><span style="left:40%;top:70%;transform:rotate(-1deg)">寫作的技藝</span></div></div>
+    <div class="balayer bafter"><span class="balabel">整理後</span>
+     <div class="cols">
+      <div><b>Areas/會議</b><span>週會 12-16</span><span>客戶訪談 B</span><span>一對一 阿哲</span></div>
+      <div><b>Resources/閱讀</b><span>原子習慣 讀書筆記</span><span>寫作的技藝</span></div>
+      <div><b>Ideas・Journal</b><span>新官網改版 想法</span><span>語音轉筆記</span><span>2026-12-17</span></div>
+      <div><b>待整理</b><span class="r">打包清單（信心 0.50）</span><span class="r">週會 12-16 (1)（可能重複）</span></div>
+     </div>
+    </div>
+    <div class="bahandle" aria-hidden="true"></div>
+    <input type="range" min="0" max="100" value="50" aria-label="整理前後對照，左右拖曳">
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band galaxy" id="galaxy">
+ <div class="wrap">
+  <div class="split">
+   <div class="reveal">
+    <p class="kicker" style="color:#aab3e8">002・新外掛</p>
+    <h2>Galaxy Graph<br>星系關聯圖</h2>
+    <p>Obsidian 的關聯圖，換成一片會動的宇宙。每篇筆記是一顆星球，連結越多越大顆；每個資料夾是一個星系；筆記之間的連結是星軌。</p>
+    <div class="btns">
+     <a class="btn main" href="https://github.com/EricChung24/galaxy-graph/raw/main/release/galaxy-graph-0.1.0.zip">下載 0.1.0</a>
+     <a class="btn" href="#galaxy-install">看安裝步驟</a>
+    </div>
+   </div>
+   <div class="reveal" style="--d:.15s">
+    <div class="gbox" id="gdemo">
+     <div class="gbar">
+      <div class="gstyles" id="g-styles" role="group" aria-label="星系樣式"></div>
+     </div>
+     <div class="gbar">
+      <select id="g-links" aria-label="星軌"><option value="all">全部星軌</option><option value="within">只看星系內</option><option value="none">隱藏星軌</option></select>
+      <button type="button" id="g-rotate" aria-pressed="true">公轉中</button>
+      <input id="g-search" type="search" placeholder="找星球…" aria-label="找星球" autocomplete="off">
+      <button type="button" id="g-fit">看全部</button>
+      <button type="button" id="g-time">時間回放</button>
+      <button type="button" id="g-shot">存成圖片</button>
+      <button type="button" id="g-replay">重播開場</button>
+     </div>
+     <div class="gstage" id="g-stage"><div class="gtoast" id="g-toast"></div><div class="gtl" id="g-tl" aria-live="polite"><b></b><span></span><i><u></u></i></div></div>
+     <div class="glegend" id="g-legend"></div>
+     <p class="ghint">點星球：鏡頭飛過去；再點一下：在 Obsidian 會打開那篇筆記。點一下畫布後，滾輪可以縮放；拖曳可以移動。</p>
+    </div>
+   </div>
+  </div>
+  <div class="gfeat" id="g-feat"></div>
+  <div class="split" id="galaxy-install" style="margin-top:56px">
+   <div class="reveal"><h2>安裝星系關聯圖</h2><p>和收件匣羅盤一樣，放進外掛資料夾就好。</p></div>
+   <ol class="steps reveal" id="g-steps"></ol>
+  </div>
+ </div>
+</section>
+
+<section class="hero" id="compass">
  <div class="wrap">
   <div>
-   <p class="kicker">page-369 的第一款 Obsidian 外掛</p>
-   <h1>Inbox Compass<span>收件匣羅盤</span></h1>
+   <p class="kicker">001・page-369 的第一款外掛</p>
+   <h2 style="font-size:clamp(52px,7.4vw,96px)">Inbox Compass<span style="display:block;font-family:'LXGW WenKai TC',var(--body);font-size:.42em;margin-top:.3em">收件匣羅盤</span></h2>
    <p class="lede">新筆記丟進收件匣，它照你訂的規則算出信心分數。有把握的自動歸檔，沒把握的放進「待整理」，等你點一下確認。</p>
    <div class="btns">
     <a class="btn main" href="https://github.com/EricChung24/inbox-compass/raw/main/release/inbox-compass-0.1.0.zip">下載 0.1.0</a>
@@ -201,12 +526,12 @@ footer nav a:hover{background:transparent;text-decoration:underline}
 
 <section class="band" id="score">
  <div class="wrap split">
-  <div>
+  <div class="reveal">
    <h2>分數從哪裡來</h2>
    <p>每條規則看四種線索。越明確的線索分數越高，自己在筆記裡寫清楚的，永遠比猜的可靠。</p>
   </div>
   <div>
-   <div class="sig" id="sig"></div>
+   <div class="sig reveal" id="sig" style="--d:.1s"></div>
    <div class="formula">
     <p><strong>多個線索一起出現時</strong>，用「1 − 每個都沒中的機率相乘」合起來。</p>
     <p>例如標籤 0.93 加一個關鍵字 0.5：1 − 0.07 × 0.5 = <strong>0.965</strong>，超過 0.92，自動歸檔。</p>
@@ -217,40 +542,72 @@ footer nav a:hover{background:transparent;text-decoration:underline}
 
 <section class="band">
  <div class="wrap split">
-  <div>
+  <div class="reveal">
    <h2>放心交給它整理</h2>
    <p>每一步都看得到、退得回來。它只幫你搬，不會替你做決定。</p>
   </div>
-  <div class="feat" id="feat"></div>
+  <div class="feat reveal" id="feat" style="--d:.1s"></div>
  </div>
 </section>
 
 <section class="band" id="install">
  <div class="wrap split">
-  <div>
+  <div class="reveal">
    <h2>在 Windows 上安裝</h2>
    <p>大約兩分鐘。Mac 的步驟一樣，只是資料夾路徑不同。</p>
   </div>
-  <ol class="steps" id="steps"></ol>
+  <ol class="steps reveal" id="steps" style="--d:.1s"></ol>
+ </div>
+</section>
+
+<section class="band" id="guide">
+ <div class="wrap split">
+  <div class="reveal">
+   <p class="kicker">使用教學</p>
+   <h2>五步上手</h2>
+   <p>從安裝到每天使用，跟著做就好。兩款外掛第一次打開時，也會跳出簡短的新手導覽。</p>
+  </div>
+  <div>
+   <div class="gtabs reveal" role="tablist" aria-label="選擇外掛">
+    <button role="tab" id="tab-g" aria-selected="true" aria-controls="panel-g">星系關聯圖</button>
+    <button role="tab" id="tab-c" aria-selected="false" aria-controls="panel-c">收件匣羅盤</button>
+   </div>
+   <div class="gpanel" id="panel-g" role="tabpanel" aria-labelledby="tab-g">
+   <div class="lesson reveal" style="--d:0s"><div class="ill ill-install" aria-hidden="true"><i></i><i></i></div><div><h3><small>第 1 步・安裝</small>把資料夾放進外掛資料夾</h3><ol><li>解壓縮 <code>galaxy-graph-0.1.0.zip</code>。</li><li>Obsidian「設定 → 第三方外掛」，關掉限制模式，按資料夾圖示。</li><li>把 <code>galaxy-graph</code> 整個資料夾放進去，回 Obsidian 打開 <b>Galaxy Graph</b> 的開關。</li></ol></div></div>
+   <div class="lesson reveal" style="--d:0.05s"><div class="ill ill-open" aria-hidden="true"><i></i><i></i><i></i></div><div><h3><small>第 2 步・打開</small>點左側的星球軌道圖示</h3><ul><li>也可以 <kbd>Ctrl</kbd>＋<kbd>P</kbd> 輸入「開啟星系關聯圖」。</li><li>星星會聚集、爆開，排成一個個星系。第一次會跳出 4 步導覽，跟著按「下一步」就好。</li></ul></div></div>
+   <div class="lesson reveal" style="--d:0.1s"><div class="ill ill-set" aria-hidden="true"><i></i><i></i><i></i></div><div><h3><small>第 3 步・第一次設定（可略過）</small>決定星系怎麼分</h3><ul><li>「設定 → Galaxy Graph」：照<b>資料夾</b>、<b>子資料夾</b>或<b>第一個標籤</b>分星系。</li><li>模板、附件這類資料夾，填進「排除資料夾」。</li><li>關掉「顯示沒有連結的筆記」，畫面更乾淨。</li></ul></div></div>
+   <div class="lesson reveal" style="--d:0.15s"><div class="ill ill-orbit" aria-hidden="true"><i></i><i></i><i></i></div><div><h3><small>第 4 步・在星空裡移動</small>拖曳、縮放、換樣式</h3><ul><li>按住拖曳移動，滾輪或兩指縮放；迷路了按「看全部」或 <kbd>0</kbd>。</li><li>上方選單換成螺旋、橢圓、環狀、星雲、雙星或太陽系，星球會飛到新位置。</li><li>「找星球」輸入關鍵字，按 <kbd>Enter</kbd> 直接飛過去。</li></ul></div></div>
+   <div class="lesson reveal" style="--d:0.2s"><div class="ill ill-click" aria-hidden="true"><i></i><i></i><i></i></div><div><h3><small>第 5 步・每天這樣用</small>點星球、打開筆記</h3><ol><li>點一下星球：鏡頭飛過去，右下角出現資訊卡。</li><li>再點一次或按 <kbd>Enter</kbd>：打開這篇筆記。</li><li>寫筆記時想看它和誰相關：切到「目前筆記」，它會變成太陽。</li><li>按「時間回放」看筆記庫怎麼長大；按相機圖示把星空存成圖片。</li></ol></div></div>
+   </div>
+   <div class="gpanel" id="panel-c" role="tabpanel" aria-labelledby="tab-c" hidden>
+   <div class="lesson reveal" style="--d:0s"><div class="ill ill-install" aria-hidden="true"><i></i><i></i></div><div><h3><small>第 1 步・安裝</small>把資料夾放進外掛資料夾</h3><ol><li>解壓縮 <code>inbox-compass-0.1.0.zip</code>。</li><li>Obsidian「設定 → 第三方外掛」，關掉限制模式，按資料夾圖示。</li><li>把 <code>inbox-compass</code> 整個資料夾放進去，回 Obsidian 打開 <b>Inbox Compass</b> 的開關。</li></ol></div></div>
+   <div class="lesson reveal" style="--d:0.05s"><div class="ill ill-open" aria-hidden="true"><i></i><i></i><i></i></div><div><h3><small>第 2 步・打開</small>左側多了一個羅盤圖示</h3><ul><li>第一次啟用會跳出 6 步導覽，教你整個流程。</li><li>之後想再看：<kbd>Ctrl</kbd>＋<kbd>P</kbd> 輸入「顯示新手導覽」。</li></ul></div></div>
+   <div class="lesson reveal" style="--d:0.1s"><div class="ill ill-set" aria-hidden="true"><i></i><i></i><i></i></div><div><h3><small>第 3 步・第一次設定（約 2 分鐘）</small>把規則改成你的資料夾</h3><ol><li>「設定 → Inbox Compass」，確認<b>收件匣資料夾</b>（預設 <code>Inbox</code>）。</li><li>往下看「分類規則」，把 5 條範例的目標資料夾改成你自己的，用不到的刪掉。</li><li>不想被自動搬進的資料夾，填進「受保護資料夾」。</li></ol></div></div>
+   <div class="lesson reveal" style="--d:0.15s"><div class="ill ill-sort" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div><h3><small>第 4 步・每天這樣用</small>丟進收件匣，按羅盤</h3><ol><li>新筆記一律放進 <code>Inbox</code>，不用想分類。</li><li>點羅盤，先看預覽表：每則筆記去哪、信心幾分、為什麼。</li><li>按「開始整理」。有把握的自動歸檔，沒把握的進「待整理」，在右側欄按「接受建議」或「放到別處…」。</li></ol></div></div>
+   <div class="lesson reveal" style="--d:0.2s"><div class="ill ill-undo" aria-hidden="true"><i></i><i></i></div><div><h3><small>第 5 步・搬錯了也沒關係</small>一鍵復原</h3><ul><li><kbd>Ctrl</kbd>＋<kbd>P</kbd> 輸入「復原上一次整理」，整批筆記搬回收件匣。</li><li>在筆記開頭寫 <code>type: meeting</code> 或加標籤，分數最高，幾乎都能自動歸檔。</li><li>右側欄上方有每日小報；週末按「產生週回顧」，這週整理的東西寫成一篇筆記。</li></ul></div></div>
+   </div>
+   <p class="gnote reveal">不喜歡手寫風字體或動畫？兩款外掛的設定頁最下面都可以關掉；電腦開了「減少動態效果」也會自動停下來。</p>
+  </div>
  </div>
 </section>
 
 <section class="band" id="faq">
  <div class="wrap split">
-  <div><h2>常見問題</h2></div>
-  <div id="qa"></div>
+  <div class="reveal"><h2>常見問題</h2></div>
+  <div id="qa" class="reveal" style="--d:.1s"></div>
  </div>
 </section>
 
 <section class="band" id="plugins">
  <div class="wrap split">
-  <div>
+  <div class="reveal">
    <h2>page-369 外掛目錄</h2>
    <p>page-369 做讓筆記自己長出秩序的 Obsidian 外掛。新的外掛完成後會加在這裡。</p>
   </div>
-  <div class="cat">
-   <div><b>001</b><span><strong>Inbox Compass 收件匣羅盤</strong><small>收件匣自動分類、待整理佇列、帶引用搜尋、AI 規則檔</small></span><em>0.1.0 可下載</em></div>
-   <div class="next"><b>002</b><span><strong>製作中</strong><small>下一款外掛還在做</small></span><em>即將推出</em></div>
+  <div class="cat reveal" style="--d:.1s">
+   <a href="#compass"><div><b>001</b><span><strong>Inbox Compass 收件匣羅盤</strong><small>收件匣自動分類、待整理佇列、帶引用搜尋、AI 規則檔</small></span><em>0.1.0 可下載</em></div></a>
+   <a href="#galaxy"><div><b>002</b><span><strong>Galaxy Graph 星系關聯圖</strong><small>把關聯圖畫成星球和星系，6 種樣式，會公轉、會飛行</small></span><em>0.1.0 可下載</em></div></a>
+   <div class="next"><b>003</b><span><strong>製作中</strong><small>下一款外掛還在做</small></span><em>即將推出</em></div>
   </div>
  </div>
 </section>
@@ -258,8 +615,8 @@ footer nav a:hover{background:transparent;text-decoration:underline}
 
 <footer>
  <div class="wrap">
-  <div><span class="mark" aria-label="page-369"><b>page</b><i aria-hidden="true"></i><b>369</b></span><p>Inbox Compass 以 MIT 授權釋出。© 2026 page-369</p></div>
-  <nav aria-label="頁尾連結"><a href="https://github.com/EricChung24/inbox-compass">GitHub 原始碼</a><a href="https://github.com/EricChung24/inbox-compass/raw/main/release/demo-vault.zip">試玩筆記庫</a><a href="#install">安裝</a><a href="#faq">問答</a></nav>
+  <div><span class="mark" aria-label="page-369"><b>page</b><i aria-hidden="true"></i><b>369</b></span><p class="copy">© 2026 page-369. 保留所有權利。<br>All rights reserved.</p><p class="fontnote">字體：霞鶩文楷 TC（LXGW）、Caveat（Impallari Type）、Noto Sans TC（Google）、Archivo（Omnibus-Type），皆為 SIL Open Font License 1.1，可免費商用。</p></div>
+  <nav aria-label="頁尾連結"><a href="https://github.com/EricChung24/inbox-compass">收件匣羅盤 GitHub</a><a href="https://github.com/EricChung24/galaxy-graph">星系關聯圖 GitHub</a><a href="https://github.com/EricChung24/inbox-compass/raw/main/release/demo-vault.zip">試玩筆記庫</a><a href="#install">安裝</a><a href="#faq">問答</a></nav>
  </div>
 </footer>
 
@@ -325,10 +682,18 @@ function read(){
  const body = $("f-body").value, m = /^route:\s*(.+)$/m.exec(body);
  return {title:$("f-title").value, types:list($("f-type").value), tags:list($("f-tags").value), body, route: m ? m[1].trim().replace(/\/+$/, "") : ""};
 }
+let scoreNow = 0, scoreRaf = 0;
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tweenScore(el, to){
+ cancelAnimationFrame(scoreRaf);
+ const from = scoreNow, t0 = performance.now(), dur = RM ? 0 : 520;
+ const step = t => { const p = dur ? Math.min(1, (t - t0) / dur) : 1, e = 1 - Math.pow(1 - p, 3); scoreNow = from + (to - from) * e; el.textContent = fmt(p >= 1 ? to : scoreNow); if (p < 1) scoreRaf = requestAnimationFrame(step); };
+ scoreRaf = requestAnimationFrame(step);
+}
 function render(){
  const thr = +$("f-thr").value; $("o-thr").textContent = thr.toFixed(2);
  const d = decide(read(), thr);
- const sc = $("r-score"); sc.textContent = fmt(d.conf); sc.classList.toggle("low", d.kind !== "move");
+ const sc = $("r-score"); tweenScore(sc, d.conf); sc.classList.toggle("low", d.kind !== "move");
  $("r-verdict").textContent = d.kind === "move" ? "自動歸檔" : "放進待整理，等你確認";
  $("r-dest").textContent = d.kind === "move" ? `→ ${d.target}/` : `→ ${REVIEW}/` + (d.target ? `（建議：${d.target}）` : "（沒有建議）");
  $("r-reasons").innerHTML = d.why.map(w => `<li>${esc(w)}</li>`).join("");
@@ -378,12 +743,152 @@ $("qa").innerHTML = [
  ["某則筆記不想被整理？","在 frontmatter 寫 compass: skip。想直接指定位置，就寫 route: 資料夾路徑。"],
  ["會用到網路或 AI 嗎？","不會。分類全部在你的電腦上算，不會上傳任何筆記。產生的 AGENTS.md 只是一份文字檔，要不要拿給 AI 讀由你決定。"],
  ["可以自動整理新筆記嗎？","可以，在設定裡打開「新筆記自動整理」。它會等你停手一段時間（預設 30 秒）再整理，不會在你打字到一半時把筆記搬走。"],
+ ["星系關聯圖會讓 Obsidian 變慢嗎？","它只在你打開星系關聯圖時才運作，畫面沒有東西在動時會自己停下來。上萬篇筆記也能順順地轉；電腦設定了「減少動態效果」的話，公轉和閃爍會自動關掉。"],
  ["手機版能用嗎？","外掛沒有使用電腦專屬的功能，應該可以在手機版執行，但還沒在手機上實際測試過。"]
 ].map(([q, a]) => `<details><summary>${q}</summary><p>${esc(a)}</p></details>`).join("");
 
 load(0);
 }
 </script>
+
+<script>
+"use strict";(()=>{var st="\u6839\u76EE\u9304",nt="\u908A\u5883\u661F\u5718",it="\u6C92\u6709\u6A19\u7C64";function ot(l){return(l.split("/").pop()??l).replace(/\.md$/i,"")}function K(l){let t=l.lastIndexOf("/");return t<0?"":l.slice(0,t)}function rt(l,t){if(t==="tag"){let s=l.tags[0];return s?s.replace(/^#/,"").split("/")[0]:it}let e=K(l.path).split("/").filter(Boolean);return e.length===0?st:t==="subfolder"?e.slice(0,2).join("/"):e[0]}function _(l,t,e){let s=new Map,n=[...l].sort((f,x)=>f.path.localeCompare(x.path));n.forEach((f,x)=>s.set(f.path,x));let i=new Set,r=[],o=new Array(n.length).fill(0);for(let f of Object.keys(t).sort()){let x=s.get(f);if(x!==void 0)for(let v of Object.keys(t[f]??{})){let w=s.get(v);if(w===void 0||x===w)continue;let k=x<w?`${x}:${w}`:`${w}:${x}`;i.has(k)||(i.add(k),r.push(x<w?[x,w]:[w,x]),o[x]++,o[w]++)}}let c=n.map((f,x)=>e.includeOrphans||o[x]>0),h=new Array(n.length).fill(-1),a=[];n.forEach((f,x)=>{c[x]&&(h[x]=a.length,a.push({id:a.length,path:f.path,title:ot(f.path),folder:K(f.path),group:-1,degree:o[x],tags:f.tags,ctime:f.ctime??0,mtime:f.mtime??0}))});let u=[];for(let[f,x]of r)h[f]>=0&&h[x]>=0&&u.push([h[f],h[x]]);let m=new Map;a.forEach(f=>{let x=rt(n[s.get(f.path)],e.groupBy);m.has(x)||m.set(x,[]),m.get(x).push(f.id)});let d=[...m.entries()].sort((f,x)=>x[1].length-f[1].length||f[0].localeCompare(x[0])),b=Math.max(1,e.maxGalaxies),g=d.length>b?d.slice(0,b-1):d,p=d.length>b?d.slice(b-1):[];p.length&&g.push([nt,p.flatMap(f=>f[1])]);let M=g.map(([f,x],v)=>{let w=x[0];for(let k of x)a[k].degree>a[w].degree&&(w=k),a[k].group=v;return{id:v,name:f,nodes:x,hub:w}}),y=a.map(()=>[]);for(let[f,x]of u)y[f].push(x),y[x].push(f);return{nodes:a,links:u,galaxies:M,adj:y}}function j(l){let t=1/0,e=-1/0;for(let s of l.nodes)s.ctime&&(s.ctime<t&&(t=s.ctime),s.ctime>e&&(e=s.ctime));return t<e?[t,e]:null}function z(l,t,e){if(e<=0)return[];let s=t-e*864e5;return l.nodes.filter(n=>n.mtime&&n.mtime>=s).map(n=>n.id)}var N=["spiral","elliptical","ring","nebula","binary","solar"],H={mixed:"\u6DF7\u5408\u661F\u7CFB",spiral:"\u87BA\u65CB\u661F\u7CFB",elliptical:"\u6A62\u5713\u661F\u7CFB",ring:"\u74B0\u72C0\u661F\u7CFB",nebula:"\u661F\u96F2",binary:"\u96D9\u661F\u7CFB\u7D71",solar:"\u592A\u967D\u7CFB"};function Y(l){let t=2166136261;for(let e=0;e<l.length;e++)t^=l.charCodeAt(e),t=Math.imul(t,16777619);return t>>>0}function G(l){let t=l>>>0;return()=>{t=t+1831565813>>>0;let e=t;return e=Math.imul(e^e>>>15,e|1),e^=e+Math.imul(e^e>>>7,e|61),((e^e>>>14)>>>0)/4294967296}}function E(l){let t=Math.max(1e-9,l());return Math.sqrt(-2*Math.log(t))*Math.cos(2*Math.PI*l())}var C=Math.PI*2,at=Math.PI*(3-Math.sqrt(5));function ht(l){return Math.min(22,4.6+2.4*Math.sqrt(l))}function lt(l){return 58+14*Math.sqrt(l)}function ct(l,t){return t!=="mixed"?t:N[Y(l)%N.length]}function ut(l,t){return(l*137.508+Y(t)%23)%360}function mt(l,t=1){let e=[];return l.forEach((n,i)=>{if(i===0){e.push({x:0,y:0});return}let r=1,c=G(t+i*7919)()*C;for(;;){let h=Math.sqrt(r)*(l[0]*.5+n*.85)+l[0]*.5,a=c+r*at,u=Math.cos(a)*h,m=Math.sin(a)*h*.82;if(e.every((b,g)=>Math.hypot(b.x-u,b.y-m)>=l[g]+n+26)){e.push({x:u,y:m});return}r++}}),e}function U(l,t,e,s,n){let i=G(n),r=[...l].sort((m,d)=>t[d]-t[m]||m-d),o=r.length,c=new Map,h=.045,a=i()*Math.PI,u=(m,d)=>c.set(m,{coreR:0,coreA:0,coreW:0,r:0,e:1,phi:0,a0:0,w:0,...d});if(e==="spiral"){let m=2+n%3,d=3.2+i()*1.6;r.forEach((b,g)=>{if(g===0)return u(b,{});let p=g/Math.max(1,o-1),M=s*(.1+.9*Math.sqrt(p)),y=g%m,f=.16*(1-.4*p);u(b,{r:M,e:1,a0:y*C/m+M/s*d+E(i)*f,w:h*.8})})}else if(e==="elliptical"){let m=.55+i()*.25;r.forEach((d,b)=>{if(b===0)return u(d,{phi:a});let g=Math.min(s,Math.abs(E(i))*s*.42+s*.05);u(d,{r:g,e:m,phi:a,a0:i()*C,w:h*1.4/(.35+g/s)})})}else if(e==="ring"){let m=o<12?1:o<60?2:3,d=.38+i()*.2,b=Math.ceil((o-1)/m);r.forEach((g,p)=>{if(p===0)return u(g,{phi:a});let M=Math.floor((p-1)/b),y=(p-1)%b,f=s*(.42+.55*((M+1)/m))+E(i)*s*.025;u(g,{r:f,e:d,phi:a,a0:y/b*C+M*.37,w:h*(M%2===0?1:-.8)*(1.2-M*.2)})})}else if(e==="nebula"){let m=3+n%4,d=Array.from({length:m},(b,g)=>({coreR:s*(.18+.42*i()),coreA:g/m*C+i()*.8,coreW:h*.25*(i()<.5?1:-1)}));r.forEach((b,g)=>{let p=d[g%m],M=Math.min(s*.4,Math.abs(E(i))*s*.14);u(b,{...p,r:M,e:.7+i()*.3,phi:i()*Math.PI,a0:i()*C,w:h*(.6+i())})})}else if(e==="binary"){let m=h*.5;r.forEach((d,b)=>{let g=b%2,p=b<2?0:Math.min(s*.42,Math.abs(E(i))*s*.17+s*.06);u(d,{coreR:s*.45,coreA:a+g*Math.PI,coreW:m,r:p,e:.8,phi:i()*Math.PI,a0:i()*C,w:p?h*2/(.4+p/s):0})})}else{let m=Math.min(9,Math.max(1,Math.ceil(Math.sqrt(o-1)))),d=Math.ceil((o-1)/m);r.forEach((b,g)=>{if(g===0)return u(b,{});let p=Math.floor((g-1)/d),M=(g-1)%d,y=s*(.22+.76*((p+1)/m));u(b,{r:y,e:.92,phi:a,a0:M/d*C+p*1.3,w:h*2.2*Math.pow(s*.3/y,1.5)})})}return l.map(m=>c.get(m))}function B(l,t,e=369){let s=l.nodes.map(a=>a.degree),n=l.galaxies.map(a=>lt(a.nodes.length)),i=mt(n,e),r=new Array(l.nodes.length),o=l.galaxies.map((a,u)=>{let m=ct(a.name,t),d=n[u],{x:b,y:g}=i[u],p=U(a.nodes,s,m,d,Y(a.name)^e);return a.nodes.forEach((M,y)=>{let f=M===a.hub;r[M]={gx:b,gy:g,...p[y],size:ht(s[M])*(f?1.35:1)}}),{x:b,y:g,R:d,style:m,hue:ut(u,a.name)}}),{dust:c,dustGalaxy:h}=dt(o,l.galaxies.map(a=>a.nodes.length),e);return{orbits:r,galaxies:o,dust:c,dustGalaxy:h,bounds:ft(o)}}var pt=9e3;function dt(l,t,e){let s=t.map(c=>260+16*c),n=s.reduce((c,h)=>c+h,0)||1,i=Math.min(1,pt/n),r=[],o=[];return l.forEach((c,h)=>{let a=Math.max(30,Math.round(s[h]*i*(c.style==="solar"?.6:1))),u=Array.from({length:a},(b,g)=>g),m=U(u,new Array(a).fill(0),c.style,c.R*1.08,e*31+h*977>>>0),d=G(e+h*13);m.forEach(b=>{r.push({...b,gx:c.x,gy:c.y,size:.6+d()*1.1}),o.push(h)})}),{dust:r,dustGalaxy:Uint16Array.from(o)}}function ft(l){return l.length?{minX:Math.min(...l.map(t=>t.x-t.R)),minY:Math.min(...l.map(t=>t.y-t.R)),maxX:Math.max(...l.map(t=>t.x+t.R)),maxY:Math.max(...l.map(t=>t.y+t.R))}:{minX:-100,minY:-100,maxX:100,maxY:100}}function $(l,t,e){for(let s=0;s<l.length;s++){let n=l[s];if(!n){e[2*s]=NaN,e[2*s+1]=NaN;continue}let i=n.gx,r=n.gy;if(n.coreR){let o=n.coreA+n.coreW*t;i+=Math.cos(o)*n.coreR,r+=Math.sin(o)*n.coreR}if(n.r){let o=n.a0+n.w*t,c=Math.cos(o)*n.r,h=Math.sin(o)*n.r*n.e,a=Math.cos(n.phi),u=Math.sin(n.phi);i+=c*a-h*u,r+=c*u+h*a}e[2*s]=i,e[2*s+1]=r}}var S=l=>Math.min(8,Math.max(.03,l));function F(l,t,e,s,n){return[(s-l.x)*l.k+t/2,(n-l.y)*l.k+e/2]}function X(l,t,e,s,n){return[(s-t/2)/l.k+l.x,(n-e/2)/l.k+l.y]}function W(l,t,e,s,n,i){let r=S(i),[o,c]=X(l,t,e,s,n);return{k:r,x:o-(s-t/2)/r,y:c-(n-e/2)/r}}function O(l,t,e,s=.9){let n=Math.max(1,l.maxX-l.minX),i=Math.max(1,l.maxY-l.minY);return{x:(l.minX+l.maxX)/2,y:(l.minY+l.maxY)/2,k:S(Math.min(t/n,e/i)*s)}}var P=l=>l<.5?4*l*l*l:1-Math.pow(-2*l+2,3)/2,V=l=>1-Math.pow(1-l,3),q=l=>1+2.4*Math.pow(l-1,3)+1.4*Math.pow(l-1,2);function J(l,t,e,s){let n=Math.hypot(t.x-l.x,t.y-l.y),i=Math.min(e,s)/Math.max(1,n*1.4),r=S(Math.min(l.k,t.k,i)),o=Math.log(l.k),c=Math.log(t.k),h=Math.log(r);return a=>{let u=P(Math.min(1,Math.max(0,a))),m=o+(c-o)*u,d=(h-Math.min(o,c))*4*u*(1-u),b=Math.exp(Math.min(m,m+d));return{x:l.x+(t.x-l.x)*u,y:l.y+(t.y-l.y)*u,k:b}}}function Q(l,t,e){if(e)return 0;let s=Math.hypot(t.x-l.x,t.y-l.y)*Math.max(l.k,t.k);return Math.min(1600,550+Math.sqrt(s)*18+Math.abs(Math.log(t.k/l.k))*120)}var A=()=>performance.now(),T=l=>Math.max(0,Math.min(1,l));function bt(l=window){return!!l.matchMedia&&l.matchMedia("(prefers-reduced-motion: reduce)").matches}var I=class{constructor(t,e={},s={}){this.host=t;this.cb=s;this.w=0;this.h=0;this.dpr=1;this.graph=null;this.layout=null;this.pos=new Float32Array(0);this.draw=new Float32Array(0);this.spos=new Float32Array(0);this.srad=new Float32Array(0);this.alpha=new Float32Array(0);this.recent=new Set;this.timeline=null;this.born=0;this.dpos=new Float32Array(0);this.dustFade=1;this.orbitT=0;this.trans=null;this.intro=null;this.cam={x:0,y:0,k:1};this.camAnim=null;this.zoomTarget=null;this.vel={x:0,y:0};this.hover=-1;this.focus=-1;this.following=!1;this.hl=0;this.hlTarget=0;this.matches=new Set;this.ringMin=1/0;this.stars=[];this.meteors=[];this.nextMeteor=0;this.sprites=new Map;this.glows=new Map;this.bg=null;this.raf=0;this.last=0;this.dirty=!0;this.pointers=new Map;this.down=null;this.pinch=null;this.mouse={x:-1,y:-1};this.ro=null;this.font="system-ui, sans-serif";this.destroyed=!1;this.cost=0;this.frame=()=>{if(this.raf=0,this.destroyed)return;let t=A(),e=Math.min(.1,(t-this.last)/1e3);this.last=t,this.step(t,e);let s=performance.now();this.render(t),this.cost=this.cost*.9+(performance.now()-s)*.1,this.dirty=!1,(this.animating()||this.dirty)&&(this.raf=requestAnimationFrame(this.frame))};let n=e.reducedMotion??bt(t.ownerDocument.defaultView??window);this.opts={rotate:!n,twinkle:!n,linkMode:"all",labels:!0,speed:1,reducedMotion:n,wheelNeedsFocus:!1,comets:!0,recentDays:7,...e},this.canvas=t.ownerDocument.createElement("canvas"),this.canvas.className="gg-canvas",this.canvas.tabIndex=0,this.canvas.setAttribute("role","img"),this.canvas.setAttribute("aria-label","\u661F\u7CFB\u95DC\u806F\u5716"),t.appendChild(this.canvas),this.ctx=this.canvas.getContext("2d");let i=t.ownerDocument.defaultView?.getComputedStyle(t).fontFamily;i&&(this.font=i),t.ownerDocument.fonts?.ready?.then(()=>this.kick()),this.bind(),this.resize(),typeof ResizeObserver<"u"&&(this.ro=new ResizeObserver(()=>this.resize()),this.ro.observe(t)),this.kick()}setData(t,e,s={}){let n=s.intro??!0,i=this.focus>=0&&this.graph?this.graph.nodes[this.focus]?.path:null;this.graph=t,this.layout=e;let r=t.nodes.length;this.pos=new Float32Array(2*r),this.draw=new Float32Array(2*r),this.spos=new Float32Array(2*r),this.srad=new Float32Array(r),this.alpha=new Float32Array(r).fill(1),this.recent=new Set(z(t,Date.now(),this.opts.recentDays)),this.timeline&&(this.timeline=null,this.cb.onTimeline?.(0,r,!0)),this.hover=-1,this.focus=-1,this.following=!1,this.trans=null,this.matches.clear(),this.glows.clear();let o=t.nodes.map(c=>c.degree).sort((c,h)=>h-c);if(this.ringMin=Math.max(6,o[Math.floor(o.length*.04)]??1/0),$(e.orbits,this.orbitT,this.pos),this.draw.set(this.pos),this.dpos=new Float32Array(2*e.dust.length),s.keepCamera||(this.cam=O(e.bounds,this.w||800,this.h||600),this.camAnim=null),this.intro=n&&!this.opts.reducedMotion?{start:A(),dur:1500}:null,s.keepCamera&&i){let c=t.nodes.find(h=>h.path===i);c&&(this.focus=c.id,this.following=!0)}this.kick()}setLayout(t){if(!this.graph)return;let e=new Float32Array(this.draw);this.layout=t,this.glows.clear(),this.dpos=new Float32Array(2*t.dust.length),$(t.orbits,this.orbitT,this.pos),this.trans=this.opts.reducedMotion?null:{from:e,start:A(),dur:1200},this.trans||this.draw.set(this.pos),this.focus<0&&this.flyTo(O(t.bounds,this.w,this.h)),this.kick()}setOptions(t){Object.assign(this.opts,t),t.recentDays!==void 0&&this.graph&&(this.recent=new Set(z(this.graph,Date.now(),t.recentDays))),this.kick()}replayTimeline(t=9){if(!this.graph)return!1;let e=j(this.graph);return e?this.opts.reducedMotion?(this.cb.onTimeline?.(e[1],this.graph.nodes.length,!0),!0):(this.intro=null,this.timeline={start:A(),dur:t*1e3,from:e[0],to:e[1]},this.fit(),this.kick(),!0):!1}stopTimeline(){!this.timeline||!this.graph||(this.timeline=null,this.alpha.fill(1),this.cb.onTimeline?.(0,this.graph.nodes.length,!0),this.kick())}get replaying(){return!!this.timeline}snapshot(){this.render(A());let e=this.host.ownerDocument.createElement("canvas");e.width=this.canvas.width,e.height=this.canvas.height;let s=e.getContext("2d");s.drawImage(this.canvas,0,0);let n=this.dpr;s.font=`${15*n}px ${this.font}`,s.textAlign="right",s.textBaseline="bottom",s.fillStyle="rgba(230,235,255,.75)";let i=new Date().toLocaleDateString("zh-TW");return s.fillText(`Galaxy Graph \xB7 page-369 \xB7 ${i}`,e.width-14*n,e.height-12*n),new Promise(r=>e.toBlob(o=>r(o),"image/png"))}setSearch(t){this.matches.clear();let e=t.trim().toLowerCase();return e&&this.graph&&this.graph.nodes.forEach(s=>{(s.title.toLowerCase().includes(e)||s.path.toLowerCase().includes(e))&&this.matches.add(s.id)}),this.kick(),this.matches.size}firstMatch(){let t=-1;for(let e of this.matches)(t<0||this.graph.nodes[e].degree>this.graph.nodes[t].degree)&&(t=e);return t}flyTo(t,e){let s=typeof t=="function"?t:()=>t,n=Q(this.cam,s(),this.opts.reducedMotion);if(n<=0){this.cam=s(),e?.(),this.kick();return}this.camAnim={from:{...this.cam},start:A(),dur:n,target:s,done:e},this.zoomTarget=null,this.vel={x:0,y:0},this.kick()}fit(){this.setFocus(-1),this.layout&&this.flyTo(O(this.layout.bounds,this.w,this.h))}flyToGalaxy(t){let e=this.layout?.galaxies[t];e&&(this.setFocus(-1),this.flyTo(O({minX:e.x-e.R,minY:e.y-e.R,maxX:e.x+e.R,maxY:e.y+e.R},this.w,this.h,.8)))}focusPath(t){let e=this.graph?.nodes.find(s=>s.path===t);return e?(this.focusNode(e.id),!0):!1}focusNode(t){if(!this.graph||t<0)return;this.setFocus(t);let e=S(Math.max(this.cam.k,Math.min(3,26/(this.layout.orbits[t]?.size??6))));this.following=!1,this.flyTo(()=>({x:this.pos[2*t],y:this.pos[2*t+1],k:e}),()=>this.following=!0)}setFocus(t){this.focus!==t&&(this.focus=t,t<0&&(this.following=!1),this.cb.onFocus?.(t>=0&&this.graph?this.graph.nodes[t].path:null),this.kick())}resize(){let t=this.host.getBoundingClientRect(),e=Math.min(2,(this.host.ownerDocument.defaultView??window).devicePixelRatio||1),s=Math.max(1,Math.round(t.width)),n=Math.max(1,Math.round(t.height));if(s===this.w&&n===this.h&&e===this.dpr)return;let i=this.w===0;this.w=s,this.h=n,this.dpr=e,this.canvas.width=Math.round(s*e),this.canvas.height=Math.round(n*e),this.canvas.style.width=s+"px",this.canvas.style.height=n+"px",this.makeStars(),this.bg=null,i&&this.layout&&(this.cam=O(this.layout.bounds,s,n)),this.kick()}destroy(){this.destroyed=!0,cancelAnimationFrame(this.raf),this.ro?.disconnect(),this.canvas.remove()}kick(){this.dirty=!0,!(this.raf||this.destroyed)&&(this.last=A(),this.raf=requestAnimationFrame(this.frame))}animating(){return this.opts.rotate&&!this.opts.reducedMotion||this.opts.twinkle&&!this.opts.reducedMotion||!!this.trans||!!this.intro||!!this.timeline||!!this.camAnim||!!this.zoomTarget||Math.abs(this.hl-this.hlTarget)>.01||Math.hypot(this.vel.x,this.vel.y)>.01||this.meteors.length>0||this.following||this.focus>=0&&!this.opts.reducedMotion||this.matches.size>0&&!this.opts.reducedMotion}step(t,e){let s=this.opts.reducedMotion;if(this.opts.rotate&&!s&&(this.orbitT+=e*this.opts.speed),this.layout&&($(this.layout.orbits,this.orbitT,this.pos),$(this.layout.dust,this.orbitT,this.dpos)),this.dustFade=this.trans?T(((A()-this.trans.start)/this.trans.dur-.35)/.65):1,this.trans){let i=(t-this.trans.start)/this.trans.dur,r=this.pos.length/2;for(let o=0;o<r;o++){let c=o*.618%1*.3,h=P(T((i-c)/.7)),a=this.trans.from[2*o],u=this.trans.from[2*o+1],m=this.pos[2*o],d=this.pos[2*o+1];if(Number.isNaN(a)){this.draw[2*o]=m,this.draw[2*o+1]=d;continue}let b=(a+m)/2-(d-u)*.15,g=(u+d)/2+(m-a)*.15,p=1-h;this.draw[2*o]=p*p*a+2*p*h*b+h*h*m,this.draw[2*o+1]=p*p*u+2*p*h*g+h*h*d}i>=1&&(this.trans=null)}else this.draw.set(this.pos);if(this.intro&&this.layout){let i=(t-this.intro.start)/this.intro.dur,r=this.pos.length/2;for(let o=0;o<r;o++){let c=this.layout.orbits[o];if(!c)continue;let h=Math.min(.45,(c.r+c.coreR)/900),a=T((i-h)/.55),u=q(a);this.draw[2*o]=c.gx+(this.draw[2*o]-c.gx)*u,this.draw[2*o+1]=c.gy+(this.draw[2*o+1]-c.gy)*u,this.alpha[o]=V(a)}i>=1&&(this.intro=null,this.alpha.fill(1))}if(this.timeline&&this.graph){let i=this.timeline,r=T((t-i.start)/i.dur),o=i.from+(i.to-i.from)*P(r),c=(i.to-i.from)*.035||1,h=0,a=this.graph.nodes;for(let u=0;u<a.length;u++){let m=a[u].ctime,d=m?T((o-m)/c):1;if(this.alpha[u]=d,d>0&&h++,d>0&&d<1){let b=this.layout?.orbits[u];if(b){let g=q(d);this.draw[2*u]=b.gx+(this.draw[2*u]-b.gx)*(.6+.4*g),this.draw[2*u+1]=b.gy+(this.draw[2*u+1]-b.gy)*(.6+.4*g)}}}this.born=h,r>=1&&(this.timeline=null,this.alpha.fill(1),this.born=a.length),this.cb.onTimeline?.(o,r>=1?a.length:h,r>=1)}if(this.camAnim){let i=this.camAnim,r=(t-i.start)/i.dur,o=J(i.from,i.target(),this.w,this.h);this.cam=o(Math.min(1,r)),r>=1&&(this.camAnim=null,i.done?.())}else if(this.following&&this.focus>=0){let i=this.draw[2*this.focus],r=this.draw[2*this.focus+1],o=s?1:1-Math.pow(.001,e);this.cam={...this.cam,x:this.cam.x+(i-this.cam.x)*o,y:this.cam.y+(r-this.cam.y)*o}}if(this.zoomTarget){let i=this.zoomTarget,r=s?1:1-Math.pow(5e-4,e),o=Math.exp(Math.log(this.cam.k)+(Math.log(i.k)-Math.log(this.cam.k))*r);this.cam=W(this.cam,this.w,this.h,i.sx,i.sy,o),Math.abs(Math.log(o/i.k))<.002&&(this.zoomTarget=null)}if(!this.down&&Math.hypot(this.vel.x,this.vel.y)>.01){this.cam={...this.cam,x:this.cam.x-this.vel.x*e/this.cam.k,y:this.cam.y-this.vel.y*e/this.cam.k};let i=Math.pow(.02,e);this.vel.x*=i,this.vel.y*=i,Math.hypot(this.vel.x,this.vel.y)<5&&(this.vel={x:0,y:0})}this.hlTarget=this.hover>=0||this.focus>=0?1:0;let n=s?1:1-Math.pow(1e-4,e);if(this.hl+=(this.hlTarget-this.hl)*n,!s&&this.opts.twinkle){if(t>this.nextMeteor){if(this.nextMeteor){let i=Math.random()<.5,r=700+Math.random()*500,o=(i?.35:Math.PI-.35)+(Math.random()-.5)*.3;this.meteors.push({x:i?Math.random()*this.w*.5:this.w*(.5+Math.random()*.5),y:Math.random()*this.h*.4,vx:Math.cos(o)*r,vy:Math.sin(o)*r,life:0,max:.9})}this.nextMeteor=t+6e3+Math.random()*9e3}for(let i of this.meteors)i.x+=i.vx*e,i.y+=i.vy*e,i.life+=e;this.meteors=this.meteors.filter(i=>i.life<i.max)}else this.meteors=[]}render(t){let{ctx:e,w:s,h:n,dpr:i}=this;e.setTransform(i,0,0,i,0,0),e.globalCompositeOperation="source-over",e.globalAlpha=1,this.drawBackground(),this.drawStars(t);for(let p of this.meteors){let M=Math.sin(p.life/p.max*Math.PI),y=e.createLinearGradient(p.x,p.y,p.x-p.vx*.12,p.y-p.vy*.12);y.addColorStop(0,`rgba(255,255,255,${.9*M})`),y.addColorStop(1,"rgba(255,255,255,0)"),e.strokeStyle=y,e.lineWidth=1.4,e.beginPath(),e.moveTo(p.x,p.y),e.lineTo(p.x-p.vx*.12,p.y-p.vy*.12),e.stroke()}let r=this.graph,o=this.layout;if(!r||!o)return;let c=this.cam,h=c.k,a=r.nodes.length;for(let p=0;p<a;p++){let M=this.draw[2*p],y=this.draw[2*p+1];this.spos[2*p]=(M-c.x)*h+s/2,this.spos[2*p+1]=(y-c.y)*h+n/2,this.srad[p]=Math.max(1.1,(o.orbits[p]?.size??4)*h)}e.globalCompositeOperation="lighter",o.galaxies.forEach((p,M)=>{let[y,f]=F(c,s,n,p.x,p.y),x=p.R*h*1.35;if(y+x<0||y-x>s||f+x<0||f-x>n)return;let v=this.intro?T((t-this.intro.start)/900):1;e.globalAlpha=.55*v*(1-this.hl*.45),e.drawImage(this.glow(M,p.hue,p.style),y-x,f-x,x*2,x*2)}),e.globalAlpha=1;let u=this.cost>22,m=!!this.camAnim||!!this.zoomTarget||!!this.down?.moved||Math.hypot(this.vel.x,this.vel.y)>1;this.drawDust(o,t,u?2:1);let d=this.neighborSet();this.opts.linkMode!=="none"&&!(u&&m)&&this.drawLinks(r,o,d,t),this.opts.comets&&this.drawComets(r,o,t),e.globalCompositeOperation="source-over";let b=1-.8*this.hl;for(let p=0;p<a;p++){let M=this.spos[2*p],y=this.spos[2*p+1],f=this.srad[p];if(Number.isNaN(M)||M+f*3<0||M-f*3>s||y+f*3<0||y-f*3>n)continue;let x=!d||d.has(p)||this.matches.has(p),v=this.alpha[p]*(x?1:b);if(v<=.01)continue;let w=o.galaxies[r.nodes[p].group]?.hue??210;if(f<1.8){let D=this.opts.twinkle&&!this.opts.reducedMotion?.75+.25*Math.sin(t/420+p*1.7):1;e.globalAlpha=v*D,e.fillStyle=`hsl(${w},75%,78%)`,e.fillRect(M-f,y-f,f*2,f*2);continue}e.globalAlpha=v;let k=r.nodes[p].id%3,R=this.sprite(w+(k-1)*9,f),L=f*2.6;e.drawImage(R,M-L,y-L,L*2,L*2),r.nodes[p].degree>=this.ringMin&&f>3&&this.drawRing(M,y,f,w,v,p)}e.globalAlpha=1,this.recent.size&&this.drawRecent(t);let g=this.opts.reducedMotion?.5:(Math.sin(t/260)+1)/2;e.lineWidth=1.5;for(let p of this.matches)this.halo(p,`rgba(255,214,102,${.5+.4*g})`,6+g*5);this.focus>=0&&this.halo(this.focus,`rgba(255,255,255,${.55+.35*g})`,8+g*6),this.opts.labels&&this.drawLabels(r,o,d),this.hover>=0&&this.drawTooltip(r,this.hover)}drawDust(t,e,s=1){let{ctx:n,w:i,h:r}=this,o=this.cam,c=o.k,a=1*(this.intro?T((e-this.intro.start)/1200):1)*this.dustFade*(1-this.hl*.6);if(a<.02)return;let u=this.opts.twinkle&&!this.opts.reducedMotion,m=Math.max(.9,Math.min(2.6,1.3*Math.sqrt(c)));for(let d=0;d<3;d++){n.globalAlpha=a*(u?.55+.3*Math.sin(e/700+d*2.1):.7);let b=-1;for(let g=d*s;g<t.dust.length;g+=3*s){let p=(this.dpos[2*g]-o.x)*c+i/2,M=(this.dpos[2*g+1]-o.y)*c+r/2;if(p<-4||p>i+4||M<-4||M>r+4)continue;let y=t.galaxies[t.dustGalaxy[g]].hue;y!==b&&(n.fillStyle=`hsl(${y+15},85%,80%)`,b=y);let f=m*t.dust[g].size;n.fillRect(p-f/2,M-f/2,f,f)}}n.globalAlpha=1,n.globalCompositeOperation="source-over"}neighborSet(){let t=this.graph,e=this.hover>=0?this.hover:this.focus;if(!t||e<0||this.hl<.02)return null;let s=new Set([e]);for(let n of t.adj[e])s.add(n);if(this.focus>=0&&e!==this.focus){s.add(this.focus);for(let n of t.adj[this.focus])s.add(n)}return s}drawLinks(t,e,s,n){let{ctx:i,w:r,h:o}=this,c=this.cam.k,h=this.opts.linkMode==="within",a=e.galaxies.map(()=>[]),u=[],m=[];for(let y=0;y<t.links.length;y++){let[f,x]=t.links[y],v=this.spos[2*f],w=this.spos[2*f+1],k=this.spos[2*x],R=this.spos[2*x+1];if(v<0&&k<0||v>r&&k>r||w<0&&R<0||w>o&&R>o||Number.isNaN(v)||Number.isNaN(k)||this.alpha[f]<.05||this.alpha[x]<.05)continue;if(s&&s.has(f)&&s.has(x)&&(f===this.hover||x===this.hover||f===this.focus||x===this.focus)){m.push(y);continue}let L=t.nodes[f].group,D=t.nodes[x].group;L===D?a[L].push(y):h||u.push(y)}let d=Math.max(.4,Math.min(1.4,.6*Math.sqrt(c))),b=t.links.length>3e3;i.lineWidth=d;let g=1-.75*this.hl,p=y=>{let[f,x]=t.links[y];i.moveTo(this.spos[2*f],this.spos[2*f+1]),i.lineTo(this.spos[2*x],this.spos[2*x+1])},M=this.intro?T((n-this.intro.start-500)/900):1;a.forEach((y,f)=>{y.length&&(i.strokeStyle=`hsla(${e.galaxies[f].hue},80%,72%,${(b?.14:.22)*g*M})`,i.beginPath(),y.forEach(p),i.stroke())}),u.length&&(i.strokeStyle=`rgba(190,205,255,${.065*g*M})`,i.beginPath(),u.forEach(p),i.stroke()),m.length&&(i.globalCompositeOperation="lighter",i.strokeStyle=`rgba(255,255,255,${.75*this.hl})`,i.lineWidth=d*1.6,i.beginPath(),m.forEach(p),i.stroke(),this.opts.reducedMotion||(i.setLineDash([3,14]),i.lineDashOffset=-n/30,i.strokeStyle=`rgba(255,230,160,${.9*this.hl})`,i.lineWidth=d*2.6,i.beginPath(),m.forEach(p),i.stroke(),i.setLineDash([]))),i.globalCompositeOperation="source-over"}drawComets(t,e,s){let{ctx:n,w:i,h:r}=this;n.globalCompositeOperation="lighter";for(let o=0;o<t.nodes.length;o++){if(t.nodes[o].degree!==0)continue;let c=this.spos[2*o],h=this.spos[2*o+1];if(Number.isNaN(c)||c<-80||c>i+80||h<-80||h>r+80)continue;let a=this.alpha[o];if(a<.05)continue;let u=e.galaxies[t.nodes[o].group];if(!u)continue;let[m,d]=F(this.cam,i,r,u.x,u.y),b=c-m,g=h-d,p=Math.hypot(b,g)||1;b/=p,g/=p;let M=this.srad[o],y=this.opts.reducedMotion?0:Math.sin(s/700+o)*.12,f=(M*7+14)*(1+y),x=c+(b-g*y)*f,v=h+(g+b*y)*f,w=n.createLinearGradient(c,h,x,v);w.addColorStop(0,`rgba(170,230,255,${.55*a})`),w.addColorStop(1,"rgba(120,180,255,0)"),n.strokeStyle=w,n.lineCap="round",n.lineWidth=Math.max(1.5,M*1.3),n.beginPath(),n.moveTo(c,h),n.lineTo(x,v),n.stroke(),n.lineWidth=Math.max(.8,M*.5),n.beginPath(),n.moveTo(c,h),n.lineTo(c+(x-c)*1.25,h+(v-h)*1.25),n.stroke()}n.lineCap="butt",n.globalCompositeOperation="source-over"}drawRecent(t){let{ctx:e,w:s,h:n}=this,i=this.opts.reducedMotion||!(this.opts.rotate||this.opts.twinkle);e.globalCompositeOperation="lighter";for(let r of this.recent){let o=this.spos[2*r],c=this.spos[2*r+1];if(Number.isNaN(o)||o<-40||o>s+40||c<-40||c>n+40)continue;let h=this.alpha[r];if(h<.05)continue;let a=i?.6:(Math.sin(t/520+r*.9)+1)/2,u=this.srad[r]*(1.9+.7*a)+3,m=e.createRadialGradient(o,c,this.srad[r]*.6,o,c,u);m.addColorStop(0,`rgba(255,190,110,${(.35+.3*a)*h})`),m.addColorStop(1,"rgba(255,150,80,0)"),e.fillStyle=m,e.globalAlpha=1,e.beginPath(),e.arc(o,c,u,0,Math.PI*2),e.fill()}e.globalCompositeOperation="source-over"}drawRing(t,e,s,n,i,r){let o=this.ctx,c=.35+r*.37%.4;o.save(),o.translate(t,e),o.rotate(-.4+r*.53%.8),o.globalAlpha=i*.7,o.strokeStyle=`hsla(${n+30},60%,82%,0.8)`,o.lineWidth=Math.max(1,s*.18),o.beginPath(),o.ellipse(0,0,s*1.85,s*1.85*c,0,Math.PI*.05,Math.PI*.95,!0),o.stroke(),o.restore()}halo(t,e,s){let n=this.spos[2*t],i=this.spos[2*t+1];if(Number.isNaN(n))return;let r=this.ctx;r.strokeStyle=e,r.beginPath(),r.arc(n,i,this.srad[t]+s,0,Math.PI*2),r.stroke()}drawLabels(t,e,s){let{ctx:n,w:i,h:r}=this,o=this.cam.k;n.textAlign="center",n.textBaseline="top",e.galaxies.forEach((h,a)=>{let u=h.R*o;if(u<30||u>Math.max(i,r)*1.4)return;let[m,d]=F(this.cam,i,r,h.x,h.y),b=T((u-30)/60)*(1-this.hl*.6)*(this.intro?0:1);if(b<.02)return;n.globalAlpha=b,n.font=`600 ${Math.round(Math.min(22,11+u/40))}px ${this.font}`,n.fillStyle=`hsl(${h.hue},85%,82%)`;let g=t.galaxies[a].name;n.fillText(g,m,d+u*.98+6),n.font=`400 11px ${this.font}`,n.fillStyle="rgba(220,226,255,0.6)",n.fillText(`${t.galaxies[a].nodes.length} \u9846\u661F\u7403`,m,d+u*.98+6+Math.min(22,11+u/40)+3)}),n.font=`500 12px ${this.font}`;let c=0;for(let h=0;h<t.nodes.length&&c<160;h++){let a=this.srad[h];if(!(a>7||s&&s.has(h)&&this.hl>.3||this.matches.has(h)||h===this.focus)||h===this.hover)continue;let m=this.spos[2*h],d=this.spos[2*h+1];if(m<-50||m>i+50||d<-20||d>r+20||Number.isNaN(m))continue;n.globalAlpha=this.alpha[h]*(s&&!s.has(h)?.3:T((a-5)/6)*.5+.5),n.fillStyle="rgba(0,0,0,0.55)";let b=t.nodes[h].title;n.fillText(b,m+1,d+a+5),n.fillStyle="#eef1ff",n.fillText(b,m,d+a+4),c++}n.globalAlpha=1}drawTooltip(t,e){let{ctx:s}=this,n=t.nodes[e],i=this.spos[2*e],r=this.spos[2*e+1],o=[n.title,`${t.galaxies[n.group]?.name??""}\u30FB${n.degree} \u689D\u661F\u8ECC`,e===this.focus?"\u518D\u9EDE\u4E00\u4E0B\u958B\u555F\u7B46\u8A18":"\u9EDE\u4E00\u4E0B\u98DB\u904E\u53BB"];s.font=`600 13px ${this.font}`;let c=s.measureText(o[0]).width;s.font=`400 11.5px ${this.font}`;let h=Math.max(c,s.measureText(o[1]).width,s.measureText(o[2]).width)+22,a=62,u=i+this.srad[e]+12,m=r-a/2;u+h>this.w-6&&(u=i-this.srad[e]-12-h),m=Math.max(6,Math.min(this.h-a-6,m)),s.globalAlpha=Math.min(1,this.hl*1.4),s.fillStyle="rgba(10,12,28,0.86)",s.strokeStyle=`hsla(${this.layout.galaxies[n.group]?.hue??210},80%,70%,0.6)`,s.lineWidth=1,s.beginPath(),gt(s,u,m,h,a,8),s.fill(),s.stroke(),s.textAlign="left",s.textBaseline="top",s.font=`600 13px ${this.font}`,s.fillStyle="#ffffff",s.fillText(o[0],u+11,m+9),s.font=`400 11.5px ${this.font}`,s.fillStyle="rgba(210,218,255,0.8)",s.fillText(o[1],u+11,m+28),s.fillStyle="rgba(255,214,102,0.9)",s.fillText(o[2],u+11,m+44),s.globalAlpha=1}drawBackground(){let{ctx:t,w:e,h:s}=this;if(!this.bg){let n=this.host.ownerDocument.createElement("canvas");n.width=Math.max(1,Math.round(e/2)),n.height=Math.max(1,Math.round(s/2));let i=n.getContext("2d"),r=i.createRadialGradient(n.width*.5,n.height*.42,0,n.width*.5,n.height*.5,Math.max(n.width,n.height)*.75);r.addColorStop(0,"#141a3a"),r.addColorStop(.55,"#090c1f"),r.addColorStop(1,"#03040a"),i.fillStyle=r,i.fillRect(0,0,n.width,n.height),this.bg=n}t.drawImage(this.bg,0,0,e,s)}makeStars(){let t=this.w*this.h,e=[[.5,.012,1.4],[.3,.035,1],[.2,.07,.7]],s=Math.min(700,Math.round(t/2600));this.stars=e.map(([n,,i],r)=>Array.from({length:Math.round(s*n)},(o,c)=>{let h=Math.sin((c+1)*12.9898+r*78.233)*43758.5453,a=u=>Math.abs(h*u%1);return{x:a(1),y:a(7.13),s:(.35+a(3.7)*.9)*i,a:.35+a(5.3)*.6,ph:a(9.1)*6.28,sp:.6+a(2.9)*2}}))}drawStars(t){let{ctx:e,w:s,h:n}=this,i=[.012,.035,.07],r=[.95,.7,.45],o=this.opts.twinkle&&!this.opts.reducedMotion;e.fillStyle="#ffffff",this.stars.forEach((c,h)=>{let a=-this.cam.x*this.cam.k*i[h],u=-this.cam.y*this.cam.k*i[h];for(let m=0;m<3;m++){e.globalAlpha=r[m]*(o?.55+.45*Math.sin(t/(900+h*300)+m*2.1+h):.8);for(let d=m;d<c.length;d+=3){let b=c[d],g=((b.x*s+a)%s+s)%s,p=((b.y*n+u)%n+n)%n;e.fillRect(g,p,b.s,b.s)}}}),e.globalAlpha=1}sprite(t,e){let s=Math.max(2,Math.round(Math.log2(e)*3)/3),n=Math.round(t/6)*6,i=`${n}|${s}`,r=this.sprites.get(i);if(r)return r;this.sprites.size>400&&this.sprites.clear();let o=Math.ceil(Math.pow(2,s)*this.dpr),c=Math.ceil(o*2.6);r=this.host.ownerDocument.createElement("canvas"),r.width=r.height=c*2;let h=r.getContext("2d"),a=h.createRadialGradient(c,c,o*.6,c,c,c);a.addColorStop(0,`hsla(${n},90%,70%,0.45)`),a.addColorStop(1,`hsla(${n},90%,60%,0)`),h.fillStyle=a,h.fillRect(0,0,c*2,c*2);let u=h.createRadialGradient(c-o*.35,c-o*.4,o*.08,c,c,o);return u.addColorStop(0,`hsl(${n},90%,92%)`),u.addColorStop(.45,`hsl(${n},70%,64%)`),u.addColorStop(1,`hsl(${n},65%,26%)`),h.fillStyle=u,h.beginPath(),h.arc(c,c,o,0,Math.PI*2),h.fill(),this.sprites.set(i,r),r}glow(t,e,s){let n=this.glows.get(t);if(n)return n;let i=128;n=this.host.ownerDocument.createElement("canvas"),n.width=n.height=i*2;let r=n.getContext("2d"),o=r.createRadialGradient(i,i,0,i,i,i),c=s==="nebula"?.22:.4;return o.addColorStop(0,`hsla(${e},90%,75%,${c})`),o.addColorStop(.3,`hsla(${e+20},80%,50%,0.16)`),o.addColorStop(.7,`hsla(${e+40},70%,35%,0.06)`),o.addColorStop(1,`hsla(${e},70%,30%,0)`),r.fillStyle=o,s==="ring"||s==="elliptical"?(r.save(),r.translate(i,i),r.scale(1,.55),r.translate(-i,-i),r.beginPath(),r.arc(i,i,i,0,Math.PI*2),r.fill(),r.restore()):r.fillRect(0,0,i*2,i*2),this.glows.set(t,n),n}hitTest(t,e){let s=this.graph;if(!s)return-1;let n=-1,i=1/0;for(let r=0;r<s.nodes.length;r++){if(this.alpha[r]<.3)continue;let o=this.spos[2*r]-t,c=this.spos[2*r+1]-e,h=o*o+c*c,a=Math.max(8,this.srad[r]+4);h<a*a&&h<i&&(i=h,n=r)}return n}local(t){let e=this.canvas.getBoundingClientRect();return[t.clientX-e.left,t.clientY-e.top]}bind(){let t=this.canvas;t.addEventListener("pointerdown",s=>{t.setPointerCapture(s.pointerId),t.focus({preventScroll:!0});let[n,i]=this.local(s);if(this.pointers.set(s.pointerId,{x:n,y:i}),this.pointers.size===2){let[r,o]=[...this.pointers.values()];this.pinch={d:Math.hypot(r.x-o.x,r.y-o.y),k:this.cam.k}}this.down={x:n,y:i,t:A(),moved:!1},this.vel={x:0,y:0},this.camAnim=null,this.zoomTarget=null}),t.addEventListener("pointermove",s=>{let[n,i]=this.local(s);this.mouse={x:n,y:i};let r=this.pointers.get(s.pointerId);if(r){let c=n-r.x,h=i-r.y;if(this.pointers.set(s.pointerId,{x:n,y:i}),this.pinch&&this.pointers.size===2){let[a,u]=[...this.pointers.values()],m=Math.hypot(a.x-u.x,a.y-u.y);this.cam=W(this.cam,this.w,this.h,(a.x+u.x)/2,(a.y+u.y)/2,this.pinch.k*(m/this.pinch.d)),this.kick();return}if(this.down&&(this.down.moved||Math.hypot(n-this.down.x,i-this.down.y)>4)){this.down.moved=!0,this.following=!1,this.cam={...this.cam,x:this.cam.x-c/this.cam.k,y:this.cam.y-h/this.cam.k};let a=Math.max(1,s.timeStamp-(this.down.t||s.timeStamp));this.vel={x:c/Math.min(a,32)*1e3*.5+this.vel.x*.5,y:h/Math.min(a,32)*1e3*.5+this.vel.y*.5},this.down.t=s.timeStamp,t.classList.add("is-dragging"),this.kick()}return}let o=this.hitTest(n,i);o!==this.hover&&(this.hover=o,t.classList.toggle("is-hovering",o>=0),this.kick())});let e=s=>{let[n,i]=this.local(s);this.pointers.delete(s.pointerId),this.pointers.size<2&&(this.pinch=null);let r=this.down;if(this.down=null,t.classList.remove("is-dragging"),this.opts.reducedMotion&&(this.vel={x:0,y:0}),!r||r.moved||s.type==="pointercancel"){this.kick();return}this.vel={x:0,y:0};let o=this.hitTest(n,i);o>=0&&o===this.focus?this.cb.onOpen?.(this.graph.nodes[o].path,s.ctrlKey||s.metaKey):o>=0?this.focusNode(o):this.setFocus(-1),this.kick()};t.addEventListener("pointerup",e),t.addEventListener("pointercancel",e),t.addEventListener("pointerleave",()=>{this.hover>=0&&!this.down&&(this.hover=-1,t.classList.remove("is-hovering"),this.kick())}),t.addEventListener("wheel",s=>{if(this.opts.wheelNeedsFocus&&t.ownerDocument.activeElement!==t&&!s.ctrlKey)return;s.preventDefault();let[n,i]=this.local(s),r=this.zoomTarget?this.zoomTarget.k:this.cam.k,o=s.deltaMode===1?s.deltaY*16:s.deltaY;this.zoomTarget={k:S(r*Math.exp(-o*.0016)),sx:n,sy:i},this.camAnim=null,this.following=!1,this.kick()},{passive:!1}),t.addEventListener("dblclick",s=>{let[n,i]=this.local(s);this.hitTest(n,i)>=0||(this.zoomTarget={k:S(this.cam.k*2),sx:n,sy:i},this.kick())}),t.addEventListener("keydown",s=>{let n=this.w/2,i=this.h/2;if(s.key==="+"||s.key==="=")this.zoomTarget={k:S(this.cam.k*1.5),sx:n,sy:i};else if(s.key==="-")this.zoomTarget={k:S(this.cam.k/1.5),sx:n,sy:i};else if(s.key==="0")this.fit();else if(s.key==="Escape")this.setFocus(-1);else if(s.key==="Enter"&&this.focus>=0)this.cb.onOpen?.(this.graph.nodes[this.focus].path,s.ctrlKey||s.metaKey);else if(s.key.startsWith("Arrow")){let r=60/this.cam.k,o=s.key==="ArrowLeft"?-r:s.key==="ArrowRight"?r:0,c=s.key==="ArrowUp"?-r:s.key==="ArrowDown"?r:0;this.following=!1,this.flyTo({...this.cam,x:this.cam.x+o,y:this.cam.y+c})}else return;s.preventDefault(),this.kick()})}screenPos(t){return[this.spos[2*t],this.spos[2*t+1]]}worldAt(t,e){return X(this.cam,this.w,this.h,t,e)}};function gt(l,t,e,s,n,i){l.moveTo(t+i,e),l.arcTo(t+s,e,t+s,e+n,i),l.arcTo(t+s,e+n,t,e+n,i),l.arcTo(t,e+n,t,e,i),l.arcTo(t,e,t+s,e,i),l.closePath()}var Z=[["Projects",["\u65B0\u5B98\u7DB2\u6539\u7248","\u6703\u54E1\u7CFB\u7D71","\u884C\u52D5\u7248 App","\u5E74\u5EA6\u5831\u544A","\u6D3B\u52D5\u4F01\u5283","\u9810\u7B97\u8868","\u8A2D\u8A08\u898F\u7BC4","\u4E0A\u7DDA\u6AA2\u67E5\u8868","\u9700\u6C42\u8A2A\u8AC7","\u6642\u7A0B\u8868","\u98A8\u96AA\u6E05\u55AE","\u7AF6\u54C1\u5206\u6790","\u4F7F\u7528\u8005\u65C5\u7A0B","\u6E2C\u8A66\u8A08\u756B","\u4EA4\u63A5\u6587\u4EF6","\u91CC\u7A0B\u7891","\u56DE\u9867\u6703\u8B70","\u6210\u672C\u4F30\u7B97"]],["Areas/\u6703\u8B70",["\u9031\u6703 12-02","\u9031\u6703 12-09","\u9031\u6703 12-16","\u4E00\u5C0D\u4E00 \u5C0F\u6797","\u4E00\u5C0D\u4E00 \u963F\u54F2","\u5B63\u5EA6\u898F\u5283","\u5BA2\u6236\u8A2A\u8AC7 A","\u5BA2\u6236\u8A2A\u8AC7 B","\u8166\u529B\u6FC0\u76EA","\u5C08\u6848\u555F\u52D5\u6703","\u8A2D\u8A08\u8A55\u5BE9","\u6708\u6703 11 \u6708","\u6708\u6703 12 \u6708","\u8DE8\u90E8\u9580\u540C\u6B65"]],["Resources/\u95B1\u8B80",["\u539F\u5B50\u7FD2\u6163","\u6DF1\u5EA6\u5DE5\u4F5C","\u5361\u7247\u76D2\u7B46\u8A18","\u601D\u8003\u7684\u85DD\u8853","\u8A2D\u8A08\u7684\u5FC3\u7406\u5B78","\u4EBA\u6708\u795E\u8A71","\u7B2C\u4E8C\u5927\u8166","\u7CBE\u5BE6\u5275\u696D","\u756A\u8304\u5DE5\u4F5C\u6CD5","\u5FC3\u6D41","\u5FEB\u601D\u6162\u60F3","\u5BEB\u4F5C\u7684\u6280\u85DD","\u505A\u5C0D\u7684\u4E8B"]],["Journal",["2026-12-01","2026-12-03","2026-12-05","2026-12-08","2026-12-10","2026-12-12","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-11-28","2026-11-30"]],["Ideas",["\u7B46\u8A18\u8B8A\u661F\u7403","\u81EA\u52D5\u5206\u985E\u6536\u4EF6\u5323","\u6BCF\u9031\u56DE\u9867\u6A21\u677F","\u95B1\u8B80\u6E05\u55AE\u6A5F\u5668\u4EBA","\u8A9E\u97F3\u8F49\u7B46\u8A18","\u6A19\u7C64\u5730\u5716","\u7FD2\u6163\u8FFD\u8E64","\u9748\u611F\u62BD\u5C5C","\u5C0F\u5DE5\u5177\u6E05\u55AE"]],["People",["\u5C0F\u6797","\u963F\u54F2","\u7F8E\u73B2","\u5927\u885B","Iris","\u8001\u738B","Kevin"]],["Topics",["\u751F\u7522\u529B","\u77E5\u8B58\u7BA1\u7406","\u5BEB\u4F5C","\u7522\u54C1\u8A2D\u8A08","\u9818\u5C0E\u529B","\u5065\u5EB7","\u7406\u8CA1","\u5B78\u7FD2\u65B9\u6CD5","AI \u5DE5\u5177","Obsidian"]],["Travel",["\u4EAC\u90FD\u884C\u7A0B","\u53F0\u5357\u7F8E\u98DF","\u82B1\u84EE\u6B65\u9053","\u6253\u5305\u6E05\u55AE"]]],xt=[0,2,1,4,6,3,1,9];function tt(l=369,t=Date.now()){let e=G(l),s=[],n=864e5,i=420*n,r=t-i;Z.forEach(([m,d],b)=>d.forEach((g,p)=>{let M=xt[b]/14*i,y=r+M+Math.pow((p+e())/d.length,1.3)*(i-M-2*n),f=e()<.12?t-e()*6*n:y+e()*(t-y)*.6;s.push({path:`${m}/${g}.md`,tags:[`#${m.split("/").pop()}`],ctime:y,mtime:f})}));let o={},c=(m,d)=>{m!==d&&((o[m]??(o[m]={}))[d]=1)},h=Z.map(([m,d])=>d.map(b=>`${m}/${b}.md`)),a=h[6],u=h[5];return h.forEach((m,d)=>{m.forEach((b,g)=>{if(g===0)return;let p=1+Math.floor(e()*2.2);for(let M=0;M<p;M++)c(b,m[Math.floor(Math.pow(e(),2)*g)])}),m.forEach(b=>{d!==6&&e()<.55&&c(b,a[Math.floor(Math.pow(e(),1.6)*a.length)]),(d===0||d===1)&&e()<.6&&c(b,u[Math.floor(e()*u.length)]),d===3&&e()<.5&&c(b,h[4][Math.floor(e()*h[4].length)]),d===2&&e()<.35&&c(b,h[4][Math.floor(e()*h[4].length)])})}),["\u6563\u843D\u7684\u4FBF\u689D","\u672A\u547D\u540D","\u5F85\u8B80\u7DB2\u5740","\u67D0\u5929\u7684\u9748\u611F"].forEach((m,d)=>s.push({path:`${m}.md`,tags:[],ctime:r+(.3+d*.2)*i,mtime:t-(d+1)*9*n})),{files:s,links:o}}function et(l){let t=new Date(l);return`${t.getFullYear()} \u5E74 ${t.getMonth()+1} \u6708`}function yt(l,t={}){let{files:e,links:s}=tt(),n=_(e,s,{groupBy:"folder",includeOrphans:!0,maxGalaxies:40}),i="mixed",r=B(n,i),o=new I(l,{wheelNeedsFocus:!0},{onOpen:a=>{let u=n.nodes.find(m=>m.path===a);h?.(`\uFF08\u5728 Obsidian \u88E1\u6703\u6253\u958B\u300C${u?.title}\u300D\uFF09`)},onFocus:a=>t.onFocus?.(a?n.nodes.find(u=>u.path===a)?.title??null:null),onTimeline:(a,u,m)=>c?.(m?"":et(a),u,n.nodes.length,m)}),c=null,h=null;return o.setData(n,r,{intro:!0}),{graph:n,styles:["mixed",...N].map(a=>({key:a,label:H[a]})),setStyle(a){i=a,r=B(n,a),o.setLayout(r)},setLinks(a){o.setOptions({linkMode:a})},setRotate(a){o.setOptions({rotate:a})},rotating(){return o.opts.rotate},search(a){return o.setSearch(a)},goFirst(){let a=o.firstMatch();a>=0&&o.focusNode(a)},fit(){o.fit()},replay(){o.setData(n,r,{intro:!0})},timeline(){return o.replaying?(o.stopTimeline(),!1):o.replayTimeline(8)},onTimeline(a){c=a},async snapshot(){let a=await o.snapshot();if(!a)return!1;let u=l.ownerDocument.createElement("a");return u.href=URL.createObjectURL(a),u.download="galaxy-graph.png",u.click(),setTimeout(()=>URL.revokeObjectURL(u.href),4e3),!0},stats(){let a=n.nodes.filter(u=>u.mtime>Date.now()-6048e5).length;return{planets:n.nodes.length,links:n.links.length,galaxies:n.galaxies.length,comets:n.nodes.filter(u=>u.degree===0).length,recent:a}},galaxies(){return n.galaxies.map((a,u)=>({name:a.name,count:a.nodes.length,hue:r.galaxies[u].hue}))},flyToGalaxy(a){o.flyToGalaxy(a)},onFlash(a){h=a},reduced:o.opts.reducedMotion,destroy(){o.destroy()}}}globalThis.GalaxyDemo={mount:yt};})();
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// 標題逐字進場
+document.querySelectorAll(".split-me").forEach(h => {
+ let i = 0;
+ const walk = n => [...n.childNodes].forEach(c => {
+  if (c.nodeType === 3) { const f = document.createDocumentFragment(); [...c.textContent].forEach(ch => { const s = document.createElement("span"); s.className = "split-ch"; s.style.setProperty("--i", i++); s.textContent = ch; f.appendChild(s); }); c.replaceWith(f); }
+  else if (c.nodeName !== "BR") walk(c);
+ });
+ h.setAttribute("aria-label", h.textContent); walk(h);
+});
+// 捲動進場＋數字往上數
+const countUp = el => {
+ const to = +el.dataset.to, suf = el.dataset.suffix || "", t0 = performance.now(), dur = RM ? 0 : 1400;
+ const step = () => { const p = dur ? Math.max(0, Math.min(1, (performance.now() - t0) / dur)) : 1; el.textContent = Math.round(to * (1 - Math.pow(1 - p, 4))).toLocaleString("en-US") + suf; if (p < 1) requestAnimationFrame(step); };
+ requestAnimationFrame(step);
+};
+const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add("in"); e.target.querySelectorAll(".count").forEach(countUp); io.unobserve(e.target); }), { threshold: .15 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+addEventListener("scroll", () => document.querySelector("header").classList.toggle("scrolled", scrollY > 10), { passive: true });
+
+// 開場星空：慢慢旋轉的螺旋星系
+const bg = $("bg-galaxy"), ctx = bg.getContext("2d");
+let W = 0, H = 0, P = [], vis = true, raf = 0;
+const mk = () => {
+ const dpr = Math.min(2, devicePixelRatio || 1), r = bg.getBoundingClientRect();
+ W = r.width; H = r.height; bg.width = W * dpr; bg.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ const n = Math.min(2600, Math.round(W * H / 330)); P = [];
+ for (let i = 0; i < n; i++) {
+  const arm = i % 3, t = Math.random(), rad = Math.pow(t, .7) * Math.max(W, H) * .62;
+  const a = arm * 2.094 + rad / 150 + (Math.random() - .5) * (.55 - t * .25);
+  P.push({ rad, a, s: Math.random() * 1.5 + .3, h: 210 + Math.random() * 140, al: .25 + Math.random() * .6, ph: Math.random() * 6.28 });
+ }
+};
+const draw = t => {
+ ctx.fillStyle = "#070917"; ctx.fillRect(0, 0, W, H);
+ const cx = W * .72, cy = H * .45, rot = RM ? 0 : t / 60000;
+ const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * .5);
+ g.addColorStop(0, "rgba(255,180,200,.35)"); g.addColorStop(.15, "rgba(140,120,255,.16)"); g.addColorStop(1, "rgba(7,9,23,0)");
+ ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+ ctx.globalCompositeOperation = "lighter";
+ for (const p of P) {
+  const a = p.a + rot * (1.6 - Math.min(1, p.rad / 900)), x = cx + Math.cos(a) * p.rad, y = cy + Math.sin(a) * p.rad * .5;
+  if (x < 0 || x > W || y < 0 || y > H) continue;
+  ctx.globalAlpha = p.al * (RM ? 1 : .7 + .3 * Math.sin(t / 900 + p.ph));
+  ctx.fillStyle = `hsl(${p.h},90%,80%)`; ctx.fillRect(x, y, p.s, p.s);
+ }
+ ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+};
+const loop = t => { draw(t); raf = vis && !RM ? requestAnimationFrame(loop) : 0; };
+mk(); draw(0);
+new ResizeObserver(() => { mk(); draw(performance.now()); }).observe(bg);
+new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !raf && !RM) raf = requestAnimationFrame(loop); }).observe(bg);
+
+// 星系關聯圖示範
+const toast = $("g-toast"); let tt = 0;
+const say = t => { toast.textContent = t; toast.classList.remove("on"); void toast.offsetWidth; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("on"), 1700); };
+const G = GalaxyDemo.mount($("g-stage"));
+G.onFlash(say);
+$("g-styles").innerHTML = G.styles.map((s, i) => `<button type="button" data-k="${s.key}" aria-pressed="${i === 0}">${s.label}</button>`).join("");
+$("g-styles").addEventListener("click", e => {
+ const b = e.target.closest("button"); if (!b) return;
+ [...$("g-styles").children].forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+ G.setStyle(b.dataset.k); say(b.textContent);
+});
+$("g-links").onchange = e => G.setLinks(e.target.value);
+const rot = $("g-rotate");
+if (G.reduced) { rot.setAttribute("aria-pressed", "false"); rot.textContent = "已暫停公轉"; }
+rot.onclick = () => { const on = !G.rotating(); G.setRotate(on); rot.setAttribute("aria-pressed", String(on)); rot.textContent = on ? "公轉中" : "已暫停公轉"; };
+$("g-search").oninput = e => { const n = G.search(e.target.value); if (e.target.value.trim()) say(n ? `找到 ${n} 顆星球` : "沒有找到"); };
+$("g-search").onkeydown = e => { if (e.key === "Enter") G.goFirst(); };
+$("g-fit").onclick = () => G.fit();
+$("g-replay").onclick = () => G.replay();
+const tl = $("g-tl"), tb = $("g-time");
+G.onTimeline((label, born, total, done) => {
+ if (done) { tl.classList.remove("on"); tb.setAttribute("aria-pressed", "false"); tb.textContent = "時間回放"; if (label !== null) say(`回放完畢・${total} 顆星球`); return; }
+ tl.querySelector("b").textContent = label; tl.querySelector("span").textContent = `${born} 顆星球`; tl.querySelector("u").style.width = (born / total * 100) + "%"; tl.classList.add("on");
+});
+tb.onclick = () => { const on = G.timeline(); tb.setAttribute("aria-pressed", String(!!on)); tb.textContent = on ? "停止回放" : "時間回放"; if (on) say("看筆記庫怎麼長出星系"); };
+$("g-shot").onclick = async () => { if (await G.snapshot()) say("已存成圖片"); };
+$("g-legend").innerHTML = G.galaxies().map((g, i) => `<button type="button" data-i="${i}" style="--h:${g.hue};--i:${i}"><i></i>${g.name}・${g.count}</button>`).join("");
+$("g-legend").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { G.flyToGalaxy(+b.dataset.i); say(b.textContent); } });
+
+$("g-feat").innerHTML = [
+ ["6 種星系","螺旋、橢圓、環狀、星雲、雙星、太陽系。也可以選「混合」，讓每個星系各有樣子。"],
+ ["會公轉的星球","星球沿軌道慢慢繞行，外圈慢、內圈快。星光會閃，偶爾有流星劃過。"],
+ ["點一下就飛過去","鏡頭先拉遠再推近，飛到那顆星球並跟著它轉。再點一下就打開筆記。"],
+ ["連結會發光","滑到星球上，它的星軌亮起來，光點沿著線流動，其他星球自動變暗。"],
+ ["以目前筆記為太陽","切到「目前筆記」模式：這篇是太陽，直接連到的是行星，再外一層是小行星帶。"],
+ ["大筆記庫也順","沒有東西在動時會自己停下來省電；電腦設定「減少動態效果」時，動畫會自動關掉。"],
+ ["時間回放","星空先清空，再照筆記建立的先後一顆顆亮起，下方跑著年月，看星系怎麼長出來。"],
+ ["最近修改會發光","這週改過的筆記有暖色光暈在呼吸。沒有連結的筆記變成拖著尾巴的流浪彗星。"],
+ ["存成圖片","相機按鈕把目前的星空存成 PNG，右下角附上日期，放進筆記庫的「星系截圖」資料夾。"]
+].map(([h, p], i) => `<div class="reveal" style="--d:${i * .08}s"><h3>${h}</h3><p>${p}</p></div>`).join("");
+$("g-feat").querySelectorAll(".reveal").forEach(el => io.observe(el));
+$("g-steps").innerHTML = [
+ ["下載並解壓縮","按「下載 0.1.0」取得 galaxy-graph-0.1.0.zip，解壓縮後是一個 galaxy-graph 資料夾。",""],
+ ["放進外掛資料夾","打開「設定 → 第三方外掛」，按資料夾圖示，把 galaxy-graph 整個資料夾放進去。","C:\\Users\\你的名字\\Documents\\你的筆記庫\\.obsidian\\plugins\\galaxy-graph\\main.js"],
+ ["啟用","按重新整理圖示，打開 Galaxy Graph 的開關。左側欄會多一個軌道圖示，點它就進入星空。",""]
+].map(([h, p, c]) => `<li><div><h3>${h}</h3><p>${p}</p>${c ? `<code class="path">${c.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</code>` : ""}</div></li>`).join("");
+}
+</script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>
+(() => {
+  const ba = document.getElementById('ba'); if (!ba) return;
+  const inp = ba.querySelector('input');
+  const set = v => ba.style.setProperty('--x', v + '%');
+  inp.addEventListener('input', () => { set(inp.value); ba.dataset.touched = '1'; });
+  // 第一次出現時，把手自己左右晃一下，提示可以拖
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  new IntersectionObserver(([e], o) => {
+    if (!e.isIntersecting) return; o.disconnect(); if (RM) return;
+    const t0 = performance.now();
+    const go = () => { if (ba.dataset.touched) return; const p = Math.min(1, (performance.now() - t0) / 2200); const v = 50 + Math.sin(p * Math.PI * 2) * 28 * (1 - p); set(v); inp.value = v; if (p < 1) requestAnimationFrame(go); };
+    requestAnimationFrame(go);
+  }, { threshold: .5 }).observe(ba);
+})();
+</script>
+<script>
+(() => {
+  const tabs = [...document.querySelectorAll('.gtabs [role=tab]')];
+  const pick = (t) => tabs.forEach((b) => {
+    const on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+    const p = document.getElementById(b.getAttribute('aria-controls')); p.hidden = !on;
+    if (on) p.querySelectorAll('.reveal').forEach((r) => r.classList.add('in'));
+  });
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => pick(b));
+    b.addEventListener('keydown', (e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; pick(n); n.focus(); });
+  });
+})();
+</script>
 </body>
 </html>

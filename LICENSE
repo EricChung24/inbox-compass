@@ -1,21 +1,23 @@
-MIT License
+Copyright © 2026 page-369. 保留所有權利。All rights reserved.
 
-Copyright (c) 2026 ChungCheng
+Inbox Compass 的原始碼、編譯後的檔案、文件、圖示與介面設計，著作權皆屬 page-369 所有。
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+未經 page-369 事先書面同意，不得複製、修改、散布、再授權、販售，或用本軟體製作衍生作品。
+你可以在自己的電腦上安裝並使用 page-369 提供的版本，供個人使用。
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+本軟體依「現狀」提供，不附任何明示或默示的保證。
+因使用本軟體造成的任何損失，page-369 不負責任。
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+---
+
+Inbox Compass source code, compiled files, documentation, icons and interface design are
+the property of page-369.
+
+No part of this software may be copied, modified, distributed, sublicensed, sold,
+or used to create derivative works without prior written permission from page-369.
+You may install and use the copy provided by page-369 on your own devices for
+personal use.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+IN NO EVENT SHALL page-369 BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY
+ARISING FROM THE USE OF THE SOFTWARE.

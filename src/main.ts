@@ -5,17 +5,21 @@ import { ObsidianVault } from "./obsidianPort.ts";
 import { apply, plan, resolveReview, undo } from "./organizer.ts";
 import { decide, isInFolder } from "./router.ts";
 import { CompassSettingTab } from "./settingsTab.ts";
-import type { CompassSettings, MoveRecord } from "./types.ts";
+import type { CompassSettings, MoveRecord, RouteDecision } from "./types.ts";
 import { CiteSearchModal, PreviewModal, REVIEW_VIEW, ReviewView } from "./views.ts";
+import { TourModal } from "./tour.ts";
+import { addEntries, dailyReport, findDuplicates, isoWeek, removeEntries, weeklyReview, type FiledEntry } from "./stats.ts";
 
 interface StoredData {
   settings: CompassSettings;
   lastBatch: MoveRecord[];
+  history?: FiledEntry[];
 }
 
 export default class InboxCompassPlugin extends Plugin {
   settings: CompassSettings = structuredClone(DEFAULT_SETTINGS);
   lastBatch: MoveRecord[] = [];
+  history: FiledEntry[] = [];
   vaultPort!: ObsidianVault;
   private pending = new Map<string, number>();
 
@@ -39,6 +43,8 @@ export default class InboxCompassPlugin extends Plugin {
     this.addCommand({ id: "undo", name: "復原上一次整理", callback: () => this.undoLast() });
     this.addCommand({ id: "cite-search", name: "搜尋並插入引用", callback: () => new CiteSearchModal(this.app).open() });
     this.addCommand({ id: "export-agents", name: "產生 AI 規則檔（AGENTS.md）", callback: () => this.exportAgents() });
+    this.addCommand({ id: "weekly-review", name: "產生本週整理回顧", callback: () => this.writeWeeklyReview() });
+    this.addCommand({ id: "tour", name: "顯示新手導覽", callback: () => this.showTour() });
 
     // 佇列有變動就重畫側邊欄
     const refresh = () => this.refreshViews();
@@ -48,9 +54,18 @@ export default class InboxCompassPlugin extends Plugin {
 
     // 新筆記自動整理：等 Obsidian 載入完才開始聽，避免開啟時把所有檔案當新檔
     this.app.workspace.onLayoutReady(() => {
+      if (!this.settings.seenTour) window.setTimeout(() => this.showTour(), 800);
       this.registerEvent(this.app.vault.on("create", (f) => this.scheduleAuto(f)));
       this.registerEvent(this.app.vault.on("modify", (f) => this.scheduleAuto(f, true)));
     });
+  }
+
+  showTour() {
+    new TourModal(this.app, this.settings.handwriting, () => {
+      if (this.settings.seenTour) return;
+      this.settings.seenTour = true;
+      void this.saveSettings();
+    }).open();
   }
 
   onunload() {
@@ -61,10 +76,11 @@ export default class InboxCompassPlugin extends Plugin {
     const data = ((await this.loadData()) ?? {}) as Partial<StoredData>;
     this.settings = { ...structuredClone(DEFAULT_SETTINGS), ...(data.settings ?? {}) };
     this.lastBatch = data.lastBatch ?? [];
+    this.history = data.history ?? [];
   }
 
   async saveSettings() {
-    await this.saveData({ settings: this.settings, lastBatch: this.lastBatch } satisfies StoredData);
+    await this.saveData({ settings: this.settings, lastBatch: this.lastBatch, history: this.history } satisfies StoredData);
   }
 
   refreshViews() {
@@ -84,10 +100,10 @@ export default class InboxCompassPlugin extends Plugin {
 
   async openPreview() {
     try {
-      const decisions = await plan(this.vaultPort, this.settings);
+      const decisions = this.markDuplicates(await plan(this.vaultPort, this.settings));
       new PreviewModal(this.app, decisions, async () => {
         await this.runApply(decisions);
-      }).open();
+      }, this.settings.handwriting).open();
     } catch (e) {
       this.fail(e);
     }
@@ -95,7 +111,7 @@ export default class InboxCompassPlugin extends Plugin {
 
   async organize() {
     try {
-      await this.runApply(await plan(this.vaultPort, this.settings));
+      await this.runApply(this.markDuplicates(await plan(this.vaultPort, this.settings)));
     } catch (e) {
       this.fail(e);
     }
@@ -103,13 +119,17 @@ export default class InboxCompassPlugin extends Plugin {
 
   private async runApply(decisions: Parameters<typeof apply>[2]) {
     const records = await apply(this.vaultPort, this.settings, decisions);
+    const at = Date.now();
+    const filed = records.filter((r) => r.kind === "move").map((r): FiledEntry => ({ at, to: r.to, how: "auto" }));
     if (records.length) {
       this.lastBatch = records;
+      this.history = addEntries(this.history, filed);
       await this.saveSettings();
     }
-    const moved = records.filter((r) => r.kind === "move").length;
+    const moved = filed.length;
     const review = records.filter((r) => r.kind === "review").length;
-    new Notice(`整理完成：自動歸檔 ${moved} 則，待你確認 ${review} 則`);
+    const st = dailyReport(this.history, at).streak;
+    new Notice(`整理完成：自動歸檔 ${moved} 則，待你確認 ${review} 則${moved && st > 1 ? `。連續整理第 ${st} 天` : ""}`);
     if (review > 0) this.openReview();
     this.refreshViews();
   }
@@ -130,8 +150,55 @@ export default class InboxCompassPlugin extends Plugin {
   async resolve(file: TFile, folder: string) {
     try {
       const to = await resolveReview(this.vaultPort, file.path, folder);
+      this.history = addEntries(this.history, [{ at: Date.now(), to, how: "you" }]);
+      await this.saveSettings();
       new Notice(`已放到 ${to}`);
       this.refreshViews();
+    } catch (e) {
+      this.fail(e);
+    }
+  }
+
+  /** 收件匣裡和別處同名的筆記，就算分數夠高也先交給你確認 */
+  markDuplicates(decisions: RouteDecision[]): RouteDecision[] {
+    const dups = this.duplicates();
+    if (!dups.size) return decisions;
+    return decisions.map((d) => {
+      const hit = dups.get(d.note.path);
+      if (!hit || d.kind === "skip") return d;
+      return { ...d, kind: "review", reasons: [`可能和「${hit.replace(/\.md$/, "")}」重複`, ...d.reasons] };
+    });
+  }
+
+  duplicates(): Map<string, string> {
+    const s = this.settings;
+    const all = this.app.vault.getMarkdownFiles().map((f) => f.path);
+    const inbox = all.filter((p) => isInFolder(p, s.inboxFolder) || isInFolder(p, s.reviewFolder));
+    const others = all.filter((p) => !isInFolder(p, s.inboxFolder) && !isInFolder(p, s.reviewFolder));
+    return findDuplicates(inbox, others);
+  }
+
+  report() {
+    return dailyReport(this.history, Date.now());
+  }
+
+  async writeWeeklyReview() {
+    try {
+      const s = this.settings;
+      const files = this.app.vault.getMarkdownFiles();
+      const left = {
+        inbox: files.filter((f) => isInFolder(f.path, s.inboxFolder)).length,
+        review: files.filter((f) => isInFolder(f.path, s.reviewFolder)).length,
+      };
+      const now = Date.now();
+      const dir = s.logFile.includes("/") ? s.logFile.slice(0, s.logFile.lastIndexOf("/")) : "_compass";
+      const path = `${dir}/整理週回顧 ${isoWeek(now)}.md`;
+      await this.vaultPort.ensureFolder(dir);
+      const text = weeklyReview(this.history, now, left);
+      const existing = this.app.vault.getAbstractFileByPath(path);
+      const file = existing instanceof TFile ? (await this.app.vault.modify(existing, text), existing) : await this.app.vault.create(path, text);
+      await this.app.workspace.getLeaf("tab").openFile(file);
+      new Notice(`週回顧寫好了：${path}`);
     } catch (e) {
       this.fail(e);
     }
@@ -144,6 +211,7 @@ export default class InboxCompassPlugin extends Plugin {
     }
     try {
       const n = await undo(this.vaultPort, this.lastBatch);
+      this.history = removeEntries(this.history, this.lastBatch.map((r) => r.to));
       this.lastBatch = [];
       await this.saveSettings();
       new Notice(`已把 ${n} 則筆記搬回原位`);

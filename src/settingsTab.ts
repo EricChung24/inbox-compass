@@ -20,6 +20,7 @@ export class CompassSettingTab extends PluginSettingTab {
     const save = () => this.plugin.saveSettings();
 
     containerEl.createEl("h2", { text: "Inbox Compass 收件匣羅盤" });
+    containerEl.toggleClass("ic-hand", s.handwriting);
 
     new Setting(containerEl).setName("收件匣資料夾").setDesc("新筆記先放這裡，整理時只看這個資料夾。")
       .addText((t) => t.setValue(s.inboxFolder).onChange(async (v) => { s.inboxFolder = v.trim(); await save(); }));
@@ -55,6 +56,16 @@ export class CompassSettingTab extends PluginSettingTab {
         this.display();
       }),
     );
+
+    containerEl.createEl("h3", { text: "外觀與說明" });
+    new Setting(containerEl).setName("手寫風字體").setDesc("待整理側欄、預覽視窗和導覽使用手寫風字體。關掉就用 Obsidian 原本的字體。")
+      .addToggle((t) => t.setValue(s.handwriting).onChange(async (v) => { s.handwriting = v; await save(); this.plugin.refreshViews(); this.display(); }));
+    new Setting(containerEl).setName("新手導覽").setDesc("再看一次 6 個步驟的使用說明。")
+      .addButton((b) => b.setButtonText("顯示導覽").onClick(() => this.plugin.showTour()));
+
+    const foot = containerEl.createDiv({ cls: "ic-copy" });
+    foot.createDiv({ text: `Inbox Compass ${this.plugin.manifest.version} · page-369` });
+    foot.createDiv({ text: "© 2026 page-369. 保留所有權利。All rights reserved." });
   }
 
   private renderRule(container: HTMLElement, rule: RouteRule, index: number) {

@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-    "test": "node --test --experimental-strip-types --no-warnings tests/router.test.ts tests/organizer.test.ts tests/search_agents.test.ts"
+    "test": "node --test --experimental-strip-types --no-warnings tests/router.test.ts tests/organizer.test.ts tests/search_agents.test.ts tests/stats.test.ts"
   },
   "keywords": ["obsidian", "plugin", "inbox", "router"],
-  "author": "ChungCheng",
-  "license": "MIT",
+  "author": "page-369",
+  "license": "UNLICENSED",
+  "private": true,
   "devDependencies": {
     "@types/node": "^22.0.0",
     "builtin-modules": "^3.3.0",

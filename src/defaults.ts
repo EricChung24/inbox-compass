@@ -30,4 +30,6 @@ export const DEFAULT_SETTINGS: CompassSettings = {
   autoRouteDelaySec: 30,
   logFile: "_compass/整理紀錄.md",
   agentsFile: "AGENTS.md",
+  handwriting: true,
+  seenTour: false,
 };

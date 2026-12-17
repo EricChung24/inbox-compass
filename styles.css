@@ -1,4 +1,6 @@
-/* Inbox Compass 樣式：使用 Obsidian 內建變數，亮色暗色主題都適用 */
+/* Inbox Compass by page-369 — © 2026 page-369. 保留所有權利。All rights reserved. */
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500..700&family=LXGW+WenKai+TC:wght@400;700&display=swap");
+/* 使用 Obsidian 內建變數，亮色暗色主題都適用 */
 
 .inbox-compass-review { padding: 8px 12px; }
 .inbox-compass-review .ic-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -31,3 +33,132 @@
 
 .ic-hit .ic-hit-src { font-size: var(--font-ui-smaller); color: var(--text-muted); }
 .ic-hit .ic-hit-text { margin-top: 2px; }
+
+/* ── 手寫風字體（可在設定關掉） ── */
+.ic-hand {
+  --ic-font: "Caveat", "LXGW WenKai TC", var(--font-interface);
+  --ic-font-body: "LXGW WenKai TC", var(--font-interface);
+  font-family: var(--ic-font-body);
+}
+.ic-hand h2, .ic-hand h3, .ic-hand h4, .ic-hand .ic-title, .ic-hand .ic-tour-title { font-family: var(--ic-font); letter-spacing: .01em; }
+.ic-hand .ic-conf, .ic-hand td:nth-child(4) { font-family: var(--font-interface); }
+
+/* ── 動態效果 ── */
+@keyframes ic-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ic-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ic-float { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-6px) rotate(4deg); } }
+@keyframes ic-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+
+.inbox-compass-review .ic-head { animation: ic-fade .35s ease both; }
+.inbox-compass-review .ic-card {
+  animation: ic-rise .42s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay: calc(var(--ic-i, 0) * 55ms);
+  transition: transform .28s ease, opacity .28s ease, box-shadow .2s ease, border-color .2s ease, max-height .28s ease, margin .28s ease, padding .28s ease;
+  max-height: 400px;
+}
+.inbox-compass-review .ic-card:hover { border-color: var(--interactive-accent); box-shadow: 0 4px 14px rgba(0,0,0,.12); transform: translateY(-1px); }
+.inbox-compass-review .ic-card.is-leaving { opacity: 0; transform: translateX(24px) scale(.97); max-height: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+.inbox-compass-review .ic-actions button { transition: transform .15s ease; }
+.inbox-compass-review .ic-actions button:active { transform: scale(.96); }
+.inbox-compass-review .ic-empty { text-align: center; padding: 24px 8px; animation: ic-rise .5s ease both; }
+.inbox-compass-review .ic-empty p { margin: 6px 0; }
+.inbox-compass-review .ic-empty-sub { font-size: var(--font-ui-smaller); color: var(--text-faint); }
+.inbox-compass-review .ic-empty-art {
+  width: 46px; height: 46px; margin: 0 auto 8px; border-radius: 50%;
+  border: 2px solid var(--interactive-accent); position: relative; animation: ic-float 3.6s ease-in-out infinite;
+}
+.inbox-compass-review .ic-empty-art::after {
+  content: ""; position: absolute; left: 50%; top: 6px; width: 4px; height: 17px; margin-left: -2px;
+  background: var(--interactive-accent); border-radius: 2px; transform-origin: 50% 100%; animation: ic-spin 6s linear infinite;
+}
+.inbox-compass-preview h3, .inbox-compass-preview > p { animation: ic-fade .3s ease both; }
+.inbox-compass-preview .ic-table tr { animation: ic-rise .35s ease both; animation-delay: calc(var(--ic-i, 0) * 35ms + 80ms); }
+.inbox-compass-preview .ic-table tr:hover td { background: var(--background-modifier-hover); }
+
+/* ── 新手導覽 ── */
+.ic-tour-modal { width: min(440px, 92vw); }
+.ic-tour-modal .modal-content { text-align: center; padding: 4px 8px 8px; }
+.ic-tour-modal .modal-content.is-in > * { animation: ic-rise .4s cubic-bezier(.2,.8,.2,1) both; }
+.ic-tour-modal .modal-content.is-in > :nth-child(2) { animation-delay: 40ms; }
+.ic-tour-modal .modal-content.is-in > :nth-child(3) { animation-delay: 80ms; }
+.ic-tour-modal .modal-content.is-in > :nth-child(4) { animation-delay: 120ms; }
+.ic-tour-step { font-size: var(--font-ui-smaller); color: var(--text-faint); margin-top: 6px; }
+.ic-tour-title { margin: 4px 0 6px; font-size: 1.5em; }
+.ic-tour-text { color: var(--text-muted); line-height: 1.7; margin: 0 0 12px; }
+.ic-tour-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
+.ic-tour-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--background-modifier-border); transition: width .25s ease, background .25s ease; }
+.ic-tour-dots span.is-on { width: 20px; border-radius: 4px; background: var(--interactive-accent); }
+.ic-tour-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.ic-tour-actions .ic-tour-skip { margin-right: auto; background: transparent; box-shadow: none; color: var(--text-muted); }
+
+.ic-art { position: relative; height: 110px; margin: 4px auto 0; width: 220px; }
+.ic-art i { position: absolute; display: block; border-radius: 6px; }
+/* 1 收件匣：紙張掉進盒子 */
+.ic-art-inbox i:nth-child(1) { left: 60px; right: 60px; bottom: 6px; height: 40px; border: 2px solid var(--interactive-accent); border-top: none; border-radius: 0 0 10px 10px; }
+.ic-art-inbox i:nth-child(2), .ic-art-inbox i:nth-child(3) { left: 92px; width: 34px; height: 42px; background: var(--background-secondary); border: 1.5px solid var(--text-faint); animation: ic-drop 2.4s ease-in infinite; }
+.ic-art-inbox i:nth-child(3) { left: 110px; animation-delay: 1.2s; }
+.ic-art-inbox i:nth-child(4) { display: none; }
+@keyframes ic-drop { 0% { top: -10px; opacity: 0; transform: rotate(-8deg); } 20% { opacity: 1; } 70% { top: 52px; opacity: 1; transform: rotate(4deg); } 100% { top: 58px; opacity: 0; } }
+/* 2 羅盤：指針轉 */
+.ic-art-compass i:nth-child(1) { left: 65px; top: 2px; width: 90px; height: 90px; border-radius: 50%; border: 2.5px solid var(--interactive-accent); }
+.ic-art-compass i:nth-child(2) { left: 107px; top: 12px; width: 6px; height: 36px; background: var(--interactive-accent); border-radius: 3px; transform-origin: 50% 100%; animation: ic-needle 3s ease-in-out infinite; }
+.ic-art-compass i:nth-child(3) { left: 105px; top: 42px; width: 10px; height: 10px; border-radius: 50%; background: var(--text-normal); }
+.ic-art-compass i:nth-child(4) { display: none; }
+@keyframes ic-needle { 0% { transform: rotate(-60deg); } 40% { transform: rotate(30deg); } 60% { transform: rotate(10deg); } 100% { transform: rotate(-60deg); } }
+/* 3 待整理：卡片進來、一張被接受滑走 */
+.ic-art-review i { left: 40px; width: 140px; height: 22px; background: var(--background-secondary); border: 1.5px solid var(--background-modifier-border); }
+.ic-art-review i:nth-child(1) { top: 8px; animation: ic-accept 3s ease infinite; border-color: var(--interactive-accent); }
+.ic-art-review i:nth-child(2) { top: 38px; }
+.ic-art-review i:nth-child(3) { top: 68px; }
+.ic-art-review i:nth-child(4) { display: none; }
+@keyframes ic-accept { 0%, 45% { transform: none; opacity: 1; } 70% { transform: translateX(60px); opacity: 0; } 71% { transform: translateX(-30px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+/* 4 復原：箭頭轉回 */
+.ic-art-undo i:nth-child(1) { left: 70px; top: 10px; width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--interactive-accent); border-right-color: transparent; animation: ic-undo 2.6s ease-in-out infinite; }
+.ic-art-undo i:nth-child(2) { left: 140px; top: 22px; width: 0; height: 0; border-radius: 0; border: 9px solid transparent; border-top-color: var(--interactive-accent); animation: ic-undo 2.6s ease-in-out infinite; transform-origin: -30px 28px; }
+.ic-art-undo i:nth-child(3), .ic-art-undo i:nth-child(4) { display: none; }
+@keyframes ic-undo { 0%, 20% { transform: rotate(0); } 70%, 100% { transform: rotate(-300deg); } }
+/* 5 規則：開關切換 */
+.ic-art-rules i { left: 50px; width: 120px; height: 18px; border-radius: 9px; background: var(--background-modifier-border); }
+.ic-art-rules i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--text-normal); animation: ic-toggle 2.4s ease-in-out infinite; }
+.ic-art-rules i:nth-child(1) { top: 10px; }
+.ic-art-rules i:nth-child(2) { top: 40px; }
+.ic-art-rules i:nth-child(2)::after { animation-delay: .5s; }
+.ic-art-rules i:nth-child(3) { top: 70px; }
+.ic-art-rules i:nth-child(3)::after { animation-delay: 1s; }
+.ic-art-rules i:nth-child(4) { display: none; }
+@keyframes ic-toggle { 0%, 30% { left: 2px; } 50%, 80% { left: 104px; background: var(--interactive-accent); } 100% { left: 2px; } }
+
+/* 6 小報：長條長高、數字跳 */
+.ic-art-report i { bottom: 12px; width: 28px; border-radius: 6px 6px 2px 2px; background: var(--interactive-accent); transform-origin: 50% 100%; animation: ic-grow 2.6s cubic-bezier(.2,.8,.2,1.2) infinite; }
+.ic-art-report i:nth-child(1) { left: 52px; height: 36px; }
+.ic-art-report i:nth-child(2) { left: 96px; height: 64px; animation-delay: .2s; }
+.ic-art-report i:nth-child(3) { left: 140px; height: 88px; animation-delay: .4s; background: var(--color-orange, #e8833a); }
+.ic-art-report i:nth-child(4) { display: none; }
+@keyframes ic-grow { 0% { transform: scaleY(.1); } 40%, 85% { transform: scaleY(1); } 100% { transform: scaleY(.1); } }
+
+/* 設定頁頁尾版權 */
+.ic-copy { margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--background-modifier-border); font-size: var(--font-ui-smaller); color: var(--text-faint); text-align: center; line-height: 1.8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .inbox-compass-review *, .inbox-compass-preview *, .ic-tour-modal *, .ic-art i, .ic-art i::after { animation: none !important; transition: none !important; }
+}
+
+/* ── 每日整理小報 ── */
+.inbox-compass-review .ic-report {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 4px 0 12px;
+  padding: 10px; border-radius: var(--radius-m); background: var(--background-secondary-alt, var(--background-secondary));
+  border: 1px solid var(--background-modifier-border); animation: ic-rise .45s ease both;
+}
+.ic-report .ic-stat { text-align: center; }
+.ic-report .ic-num { font-family: var(--ic-font, var(--font-interface)); font-size: 1.9em; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ic-report .ic-lbl { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.ic-report .is-hot .ic-num { color: var(--color-orange, #e8833a); }
+.ic-report .is-hot .ic-num::after { content: ""; display: inline-block; width: .38em; height: .5em; margin-left: .15em; vertical-align: .2em;
+  background: currentColor; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; animation: ic-flame 1.2s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes ic-flame { 0%, 100% { transform: scale(1, 1) rotate(-4deg); } 50% { transform: scale(.85, 1.15) rotate(4deg); } }
+.ic-report .ic-report-line { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  font-size: var(--font-ui-smaller); color: var(--text-muted); border-top: 1px dashed var(--background-modifier-border); padding-top: 6px; }
+.ic-report .ic-report-link { cursor: pointer; }
+.inbox-compass-review .ic-dup { margin-top: 6px; font-size: var(--font-ui-smaller); color: var(--text-warning); }
+.inbox-compass-review .ic-dup a { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .ic-report, .ic-report * { animation: none !important; } }
