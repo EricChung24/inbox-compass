@@ -14,7 +14,13 @@ export interface VaultPort {
   /** 修改 frontmatter；value 是 undefined 代表刪掉那個欄位 */
   updateFrontmatter(path: string, patch: Record<string, unknown>): Promise<void>;
   appendText(path: string, text: string): Promise<void>;
+  /** 寫進紀錄時用的連結文字；預設用完整路徑。Obsidian 版用最短連結，搬檔時才不會跳出「更新連結」詢問 */
+  linkText?(path: string, from: string): string;
   now(): Date;
+}
+
+function linkOf(vault: VaultPort, path: string, from: string): string {
+  return vault.linkText?.(path, from) ?? path.replace(/\.md$/i, "");
 }
 
 export const ROUTE_FIELDS = {
@@ -81,7 +87,7 @@ export async function apply(vault: VaultPort, settings: CompassSettings, decisio
       });
       await vault.move(from, to);
       records.push({ from, to, kind: "move" });
-      logLines.push(`- ${time} ✅ [[${to.replace(/\.md$/, "")}]] ← ${from}（${d.ruleName}，信心 ${d.confidence.toFixed(2)}）`);
+      logLines.push(`- ${time} ✅ [[${linkOf(vault, to, settings.logFile)}]] ← ${from}（${d.ruleName}，信心 ${d.confidence.toFixed(2)}）`);
     } else {
       const review = normalizeFolder(settings.reviewFolder);
       await vault.ensureFolder(review);
@@ -93,7 +99,7 @@ export async function apply(vault: VaultPort, settings: CompassSettings, decisio
       });
       await vault.move(from, to);
       records.push({ from, to, kind: "review" });
-      logLines.push(`- ${time} ⏸ [[${to.replace(/\.md$/, "")}]] 待整理（建議：${d.target ?? "無"}，信心 ${d.confidence.toFixed(2)}）`);
+      logLines.push(`- ${time} ⏸ [[${linkOf(vault, to, settings.logFile)}]] 待整理（建議：${d.target ?? "無"}，信心 ${d.confidence.toFixed(2)}）`);
     }
   }
 

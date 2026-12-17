@@ -31,6 +31,12 @@ export class ObsidianVault implements VaultPort {
     return { path: file.path, basename: file.basename, content, frontmatter: { ...(cache?.frontmatter ?? {}) }, tags };
   }
 
+  linkText(path: string, from: string): string {
+    const f = this.app.vault.getAbstractFileByPath(normalizePath(path));
+    if (!(f instanceof TFile)) return path.replace(/\.md$/i, "");
+    return this.app.metadataCache.fileToLinktext(f, normalizePath(from), true);
+  }
+
   async exists(path: string): Promise<boolean> {
     return this.app.vault.getAbstractFileByPath(normalizePath(path)) != null;
   }

@@ -93,7 +93,12 @@ export function isoWeek(ms: number): string {
 }
 
 /** 一鍵產生週回顧筆記（最近 7 天） */
-export function weeklyReview(history: FiledEntry[], now: number, left: { inbox: number; review: number }): string {
+export function weeklyReview(
+  history: FiledEntry[],
+  now: number,
+  left: { inbox: number; review: number },
+  link: (path: string) => string = (p) => p.replace(/\.md$/i, ""),
+): string {
   const week = history.filter((e) => e.at > now - 7 * DAY).sort((a, b) => a.at - b.at);
   const auto = week.filter((e) => e.how === "auto").length;
   const days = new Set(week.map((e) => dayKey(e.at))).size;
@@ -136,7 +141,7 @@ export function weeklyReview(history: FiledEntry[], now: number, left: { inbox: 
       lines.push(`### ${f}`, "");
       for (const e of list) {
         if (shown >= 60) break;
-        lines.push(`- [[${e.to.replace(/\.md$/i, "")}|${titleOf(e.to)}]]${e.how === "you" ? "（你確認）" : ""}`);
+        lines.push(`- [[${link(e.to)}|${titleOf(e.to)}]]${e.how === "you" ? "（你確認）" : ""}`);
         shown++;
       }
       lines.push("");

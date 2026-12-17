@@ -1,5 +1,4 @@
 /* Inbox Compass by page-369 — © 2026 page-369. 保留所有權利。All rights reserved. */
-@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500..700&family=LXGW+WenKai+TC:wght@400;700&display=swap");
 /* 使用 Obsidian 內建變數，亮色暗色主題都適用 */
 
 .inbox-compass-review { padding: 8px 12px; }
@@ -20,7 +19,10 @@
 .inbox-compass-review .ic-reason { font-size: var(--font-ui-smaller); color: var(--text-faint); margin-top: 4px; }
 .inbox-compass-review .ic-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 
-.inbox-compass-preview { min-width: min(720px, 90vw); }
+.inbox-compass-preview { min-width: 0; }
+.modal.inbox-compass-preview-modal { width: min(880px, 94vw); max-width: 94vw; }
+.inbox-compass-preview .ic-table td:last-child { overflow-wrap: anywhere; min-width: 12em; }
+.inbox-compass-preview .ic-table td:nth-child(2) { white-space: nowrap; }
 .inbox-compass-preview .ic-table { width: 100%; border-collapse: collapse; font-size: var(--font-ui-small); }
 .inbox-compass-preview .ic-table th,
 .inbox-compass-preview .ic-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--background-modifier-border); vertical-align: top; }

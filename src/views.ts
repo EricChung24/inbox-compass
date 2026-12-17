@@ -116,12 +116,12 @@ export class ReviewView extends ItemView {
 
       const card = root.createDiv({ cls: "ic-card" });
       card.style.setProperty("--ic-i", String(Math.min(idx, 12)));
-      const leave = (go: () => void) => {
+      const leave = (go: () => Promise<void>) => {
         card.addClass("is-leaving");
-        window.setTimeout(go, reducedMotion() ? 0 : 280);
+        window.setTimeout(() => { void go(); }, reducedMotion() ? 0 : 280);
       };
       const title = card.createEl("a", { cls: "ic-title", text: file.basename });
-      title.onclick = () => this.app.workspace.getLeaf(false).openFile(file);
+      title.onclick = () => { void this.app.workspace.getLeaf(false).openFile(file); };
       const meta = card.createDiv({ cls: "ic-meta" });
       meta.createSpan({ text: suggestion ? `建議：${suggestion}` : "沒有建議的資料夾" });
       meta.createSpan({ cls: "ic-conf", text: `信心 ${conf.toFixed(2)}` });
@@ -159,6 +159,7 @@ export class PreviewModal extends Modal {
   onOpen() {
     const { contentEl } = this;
     contentEl.addClass("inbox-compass-preview");
+    this.modalEl.addClass("inbox-compass-preview-modal");
     contentEl.toggleClass("ic-hand", this.hand);
     contentEl.createEl("h3", { text: "整理預覽" });
     const moves = this.decisions.filter((d) => d.kind === "move");
@@ -227,7 +228,7 @@ export class CiteSearchModal extends SuggestModal<SearchHit> {
       view.editor.replaceSelection(text);
       new Notice("已插入引用");
     } else {
-      navigator.clipboard.writeText(text);
+      void navigator.clipboard.writeText(text);
       new Notice("沒有開啟中的筆記，已複製引用到剪貼簿");
     }
   }

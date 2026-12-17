@@ -1,3 +1,4 @@
+import { setHandFonts } from "./fonts.ts";
 import { Notice, Plugin, TFile, TFolder } from "obsidian";
 import { buildAgentsDoc } from "./agents.ts";
 import { DEFAULT_SETTINGS } from "./defaults.ts";
@@ -25,6 +26,8 @@ export default class InboxCompassPlugin extends Plugin {
 
   async onload() {
     await this.loadSettings();
+    setHandFonts(this.settings.handwriting);
+    this.register(() => setHandFonts(false));
     this.vaultPort = new ObsidianVault(this.app);
 
     this.registerView(REVIEW_VIEW, (leaf) => new ReviewView(leaf, this));
@@ -36,7 +39,7 @@ export default class InboxCompassPlugin extends Plugin {
     this.addCommand({ id: "route-current", name: "整理目前這則筆記", checkCallback: (checking) => {
       const f = this.app.workspace.getActiveFile();
       if (!f || f.extension !== "md") return false;
-      if (!checking) this.routeOne(f);
+      if (!checking) void this.routeOne(f);
       return true;
     } });
     this.addCommand({ id: "open-review", name: "開啟待整理佇列", callback: () => this.openReview() });
@@ -54,9 +57,23 @@ export default class InboxCompassPlugin extends Plugin {
 
     // 新筆記自動整理：等 Obsidian 載入完才開始聽，避免開啟時把所有檔案當新檔
     this.app.workspace.onLayoutReady(() => {
-      if (!this.settings.seenTour) window.setTimeout(() => this.showTour(), 800);
+      if (!this.settings.seenTour) window.setTimeout(() => this.firstTour(), 800);
       this.registerEvent(this.app.vault.on("create", (f) => this.scheduleAuto(f)));
       this.registerEvent(this.app.vault.on("modify", (f) => this.scheduleAuto(f, true)));
+    });
+  }
+
+  // 第一次的導覽要開在主視窗：從「設定」視窗啟用外掛時，等使用者回到主視窗才顯示
+  private tourWaiting = false;
+  firstTour() {
+    if (this.settings.seenTour) return;
+    if (activeWindow === window) { this.showTour(); return; }
+    if (this.tourWaiting) return;
+    this.tourWaiting = true;
+    this.registerDomEvent(window, "focus", () => {
+      if (!this.tourWaiting || this.settings.seenTour) return;
+      this.tourWaiting = false;
+      window.setTimeout(() => this.showTour(), 300);
     });
   }
 
@@ -95,14 +112,14 @@ export default class InboxCompassPlugin extends Plugin {
     const leaf = existing ?? this.app.workspace.getRightLeaf(false);
     if (!leaf) return;
     await leaf.setViewState({ type: REVIEW_VIEW, active: true });
-    this.app.workspace.revealLeaf(leaf);
+    await this.app.workspace.revealLeaf(leaf);
   }
 
   async openPreview() {
     try {
       const decisions = this.markDuplicates(await plan(this.vaultPort, this.settings));
-      new PreviewModal(this.app, decisions, async () => {
-        await this.runApply(decisions);
+      new PreviewModal(this.app, decisions, () => {
+        void this.runApply(decisions);
       }, this.settings.handwriting).open();
     } catch (e) {
       this.fail(e);
@@ -130,7 +147,7 @@ export default class InboxCompassPlugin extends Plugin {
     const review = records.filter((r) => r.kind === "review").length;
     const st = dailyReport(this.history, at).streak;
     new Notice(`整理完成：自動歸檔 ${moved} 則，待你確認 ${review} 則${moved && st > 1 ? `。連續整理第 ${st} 天` : ""}`);
-    if (review > 0) this.openReview();
+    if (review > 0) void this.openReview();
     this.refreshViews();
   }
 
@@ -194,7 +211,7 @@ export default class InboxCompassPlugin extends Plugin {
       const dir = s.logFile.includes("/") ? s.logFile.slice(0, s.logFile.lastIndexOf("/")) : "_compass";
       const path = `${dir}/整理週回顧 ${isoWeek(now)}.md`;
       await this.vaultPort.ensureFolder(dir);
-      const text = weeklyReview(this.history, now, left);
+      const text = weeklyReview(this.history, now, left, (p) => this.vaultPort.linkText(p, path));
       const existing = this.app.vault.getAbstractFileByPath(path);
       const file = existing instanceof TFile ? (await this.app.vault.modify(existing, text), existing) : await this.app.vault.create(path, text);
       await this.app.workspace.getLeaf("tab").openFile(file);
@@ -244,7 +261,7 @@ export default class InboxCompassPlugin extends Plugin {
     const t = window.setTimeout(() => {
       this.pending.delete(f.path);
       const cur = this.app.vault.getAbstractFileByPath(f.path);
-      if (cur instanceof TFile && isInFolder(cur.path, this.settings.inboxFolder)) this.routeOne(cur);
+      if (cur instanceof TFile && isInFolder(cur.path, this.settings.inboxFolder)) void this.routeOne(cur);
     }, this.settings.autoRouteDelaySec * 1000);
     this.pending.set(f.path, t);
   }

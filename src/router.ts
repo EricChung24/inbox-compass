@@ -131,7 +131,7 @@ export function decide(note: NoteInfo, settings: CompassSettings): RouteDecision
     reasons.push(`和「${runnerUp.ruleName}」(${runnerUp.score.toFixed(2)}，${runnerUp.target}) 分數太接近，請你決定`);
   }
 
-  if (kind === "move" && settings.protectedFolders.some((p) => normalizeFolder(p) && isInFolder(best!.target, p))) {
+  if (kind === "move" && settings.protectedFolders.some((p) => normalizeFolder(p) && isInFolder(best.target, p))) {
     kind = "review";
     reasons.push(`目標在受保護資料夾，需要你確認`);
   }
