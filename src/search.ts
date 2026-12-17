@@ -1,0 +1,89 @@
+// 帶引用的搜尋：找出含有關鍵字的段落，並附上 [[筆記#標題]] 來源，方便貼進文章或給 AI 當依據。
+
+export interface SearchDoc {
+  path: string;
+  content: string;
+}
+
+export interface SearchHit {
+  path: string;
+  heading: string | null;
+  line: number; // 從 1 開始
+  snippet: string;
+  score: number;
+}
+
+/** 把查詢拆成詞：空白分開；中文連續字串整段當一個詞 */
+export function tokenize(query: string): string[] {
+  return query
+    .toLowerCase()
+    .split(/\s+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length > 0);
+}
+
+function stripFrontmatter(content: string): { body: string; offset: number } {
+  if (!content.startsWith("---")) return { body: content, offset: 0 };
+  const end = content.indexOf("\n---", 3);
+  if (end === -1) return { body: content, offset: 0 };
+  const after = content.indexOf("\n", end + 4);
+  const cut = after === -1 ? content.length : after + 1;
+  const offset = content.slice(0, cut).split("\n").length - 1;
+  return { body: content.slice(cut), offset };
+}
+
+export function search(docs: SearchDoc[], query: string, limit = 30): SearchHit[] {
+  const terms = tokenize(query);
+  if (terms.length === 0) return [];
+  const hits: SearchHit[] = [];
+
+  for (const doc of docs) {
+    const { body, offset } = stripFrontmatter(doc.content);
+    const lines = body.split("\n");
+    const title = (doc.path.split("/").pop() ?? "").replace(/\.md$/i, "").toLowerCase();
+    let heading: string | null = null;
+
+    // 以「段落」為單位：連續的非空白行算一段
+    let paraStart = -1;
+    const flush = (endExclusive: number) => {
+      if (paraStart < 0) return;
+      const text = lines.slice(paraStart, endExclusive).join(" ").trim();
+      const lower = text.toLowerCase();
+      const matched = terms.filter((t) => lower.includes(t));
+      if (matched.length > 0) {
+        let score = matched.length / terms.length;
+        for (const t of matched) score += Math.min(3, lower.split(t).length - 1) * 0.1;
+        if (terms.some((t) => title.includes(t))) score += 0.3;
+        if (heading && terms.some((t) => heading!.toLowerCase().includes(t))) score += 0.2;
+        hits.push({
+          path: doc.path,
+          heading,
+          line: paraStart + 1 + offset,
+          snippet: text.length > 220 ? text.slice(0, 217) + "…" : text,
+          score: Math.round(score * 100) / 100,
+        });
+      }
+      paraStart = -1;
+    };
+
+    lines.forEach((raw, i) => {
+      const h = /^(#{1,6})\s+(.*)$/.exec(raw);
+      if (h) {
+        flush(i);
+        heading = h[2].trim();
+        return;
+      }
+      if (raw.trim() === "") flush(i);
+      else if (paraStart < 0) paraStart = i;
+    });
+    flush(lines.length);
+  }
+
+  return hits.sort((a, b) => b.score - a.score).slice(0, limit);
+}
+
+/** 把搜尋結果轉成可貼上的引用區塊 */
+export function toCitation(hit: SearchHit): string {
+  const link = hit.path.replace(/\.md$/i, "") + (hit.heading ? `#${hit.heading}` : "");
+  return `> ${hit.snippet}\n> — 來源：[[${link}]]（第 ${hit.line} 行）\n`;
+}

@@ -1,0 +1,23 @@
+{
+  "name": "inbox-compass",
+  "version": "0.1.0",
+  "description": "收件匣羅盤：依規則與信心分數自動整理 Obsidian 收件匣，不確定的筆記留給你確認。",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "test": "node --test --experimental-strip-types --no-warnings tests/router.test.ts tests/organizer.test.ts tests/search_agents.test.ts"
+  },
+  "keywords": ["obsidian", "plugin", "inbox", "router"],
+  "author": "ChungCheng",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "builtin-modules": "^3.3.0",
+    "esbuild": "0.25.0",
+    "obsidian": "latest",
+    "tslib": "2.8.1",
+    "typescript": "5.9.3",
+    "yaml": "^2.8.0"
+  }
+}

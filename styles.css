@@ -1,0 +1,33 @@
+/* Inbox Compass 樣式：使用 Obsidian 內建變數，亮色暗色主題都適用 */
+
+.inbox-compass-review { padding: 8px 12px; }
+.inbox-compass-review .ic-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.inbox-compass-review .ic-head h4 { margin: 0; }
+.inbox-compass-review .ic-empty { color: var(--text-muted); }
+
+.inbox-compass-review .ic-card {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: var(--background-secondary);
+}
+.inbox-compass-review .ic-title { font-weight: var(--font-semibold); cursor: pointer; }
+.inbox-compass-review .ic-meta { display: flex; justify-content: space-between; gap: 8px; font-size: var(--font-ui-small); color: var(--text-muted); margin-top: 4px; }
+.inbox-compass-review .ic-conf { font-variant-numeric: tabular-nums; }
+.inbox-compass-review .ic-reason { font-size: var(--font-ui-smaller); color: var(--text-faint); margin-top: 4px; }
+.inbox-compass-review .ic-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+.inbox-compass-preview { min-width: min(720px, 90vw); }
+.inbox-compass-preview .ic-table { width: 100%; border-collapse: collapse; font-size: var(--font-ui-small); }
+.inbox-compass-preview .ic-table th,
+.inbox-compass-preview .ic-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--background-modifier-border); vertical-align: top; }
+.inbox-compass-preview .ic-row-move td:nth-child(2) { color: var(--text-success); }
+.inbox-compass-preview .ic-row-review td:nth-child(2) { color: var(--text-warning); }
+.inbox-compass-preview .ic-row-skip td:nth-child(2) { color: var(--text-faint); }
+.inbox-compass-preview .ic-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+.ic-rule { border-left: 3px solid var(--interactive-accent); padding-left: 10px; margin-bottom: 18px; }
+
+.ic-hit .ic-hit-src { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.ic-hit .ic-hit-text { margin-top: 2px; }
