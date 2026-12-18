@@ -66,8 +66,14 @@ function stamp(d: Date): string {
 }
 
 /** 依決定實際搬檔。回傳搬移紀錄（可用來復原）。 */
-export async function apply(vault: VaultPort, settings: CompassSettings, decisions: RouteDecision[]): Promise<MoveRecord[]> {
+export async function apply(
+  vault: VaultPort,
+  settings: CompassSettings,
+  decisions: RouteDecision[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<MoveRecord[]> {
   const records: MoveRecord[] = [];
+  const total = decisions.filter((d) => d.kind !== "skip").length;
   const time = stamp(vault.now());
   const logLines: string[] = [];
 
@@ -101,6 +107,7 @@ export async function apply(vault: VaultPort, settings: CompassSettings, decisio
       records.push({ from, to, kind: "review" });
       logLines.push(`- ${time} ⏸ [[${linkOf(vault, to, settings.logFile)}]] 待整理（建議：${d.target ?? "無"}，信心 ${d.confidence.toFixed(2)}）`);
     }
+    onProgress?.(records.length, total);
   }
 
   if (logLines.length && settings.logFile.trim()) {

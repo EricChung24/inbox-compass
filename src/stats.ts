@@ -110,9 +110,9 @@ export function weeklyReview(
     "compass: skip",
     "---",
     "",
-    `# 整理週回顧 ${isoWeek(now)}`,
-    "",
-    `${dayKey(now - 6 * DAY)} 到 ${dayKey(now)}`,
+    // 不寫大標題：Obsidian 會把檔名當標題顯示，再寫一次會重複
+    `> [!summary] ${dayKey(now - 6 * DAY)} 到 ${dayKey(now)}`,
+    `> 歸檔 ${week.length} 則，收件匣還有 ${left.inbox} 則、待整理 ${left.review} 則。`,
     "",
     "## 這週的數字",
     "",

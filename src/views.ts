@@ -4,6 +4,7 @@ import type InboxCompassPlugin from "./main.ts";
 import { ROUTE_FIELDS } from "./organizer.ts";
 import { isInFolder } from "./router.ts";
 import { search, toCitation, type SearchDoc, type SearchHit } from "./search.ts";
+import { confidenceLevel, previewOrder, reasonTag } from "./tags.ts";
 import type { RouteDecision } from "./types.ts";
 
 export const REVIEW_VIEW = "inbox-compass-review";
@@ -21,6 +22,22 @@ function countUp(el: HTMLElement, to: number) {
     if (p < 1) window.requestAnimationFrame(tick);
   };
   window.requestAnimationFrame(tick);
+}
+
+/** 信心分數：小長條＋數字，顏色依高中低 */
+function confMeter(parent: HTMLElement, c: number) {
+  const wrap = parent.createSpan({ cls: `ic-meter is-${confidenceLevel(c)}` });
+  wrap.setAttr("aria-label", `信心 ${c.toFixed(2)}`);
+  const bar = wrap.createSpan({ cls: "ic-meter-bar" });
+  bar.createSpan({ cls: "ic-meter-fill" }).style.setProperty("--ic-c", String(Math.max(0, Math.min(1, c))));
+  wrap.createSpan({ cls: "ic-meter-num", text: c.toFixed(2) });
+  return wrap;
+}
+
+/** 原因小標籤 */
+function tagChip(parent: HTMLElement, reasons: string[] | string) {
+  const t = reasonTag(reasons);
+  if (t) parent.createSpan({ cls: `ic-tag is-${t.tone}`, text: t.label });
 }
 
 /** 選資料夾的小視窗 */
@@ -123,9 +140,15 @@ export class ReviewView extends ItemView {
       const title = card.createEl("a", { cls: "ic-title", text: file.basename });
       title.onclick = () => { void this.app.workspace.getLeaf(false).openFile(file); };
       const meta = card.createDiv({ cls: "ic-meta" });
-      meta.createSpan({ text: suggestion ? `建議：${suggestion}` : "沒有建議的資料夾" });
-      meta.createSpan({ cls: "ic-conf", text: `信心 ${conf.toFixed(2)}` });
-      if (reason) card.createDiv({ cls: "ic-reason", text: reason });
+      const where = meta.createSpan({ cls: "ic-where" });
+      where.createSpan({ cls: "ic-arrow", text: "→" });
+      where.createSpan({ text: suggestion || "沒有建議的資料夾" });
+      confMeter(meta, conf);
+      if (reason) {
+        const why = card.createDiv({ cls: "ic-why" });
+        tagChip(why, reason);
+        why.createSpan({ cls: "ic-reason", text: reason });
+      }
       const dup = dups.get(file.path);
       if (dup) {
         const tip = card.createDiv({ cls: "ic-dup" });
@@ -162,33 +185,50 @@ export class PreviewModal extends Modal {
     this.modalEl.addClass("inbox-compass-preview-modal");
     contentEl.toggleClass("ic-hand", this.hand);
     contentEl.createEl("h3", { text: "整理預覽" });
-    const moves = this.decisions.filter((d) => d.kind === "move");
-    const reviews = this.decisions.filter((d) => d.kind === "review");
-    const skips = this.decisions.filter((d) => d.kind === "skip");
-    contentEl.createEl("p", { text: `自動歸檔 ${moves.length} 則・待你確認 ${reviews.length} 則・略過 ${skips.length} 則` });
+    const count = (k: RouteDecision["kind"]) => this.decisions.filter((d) => d.kind === k).length;
+    const sum = contentEl.createDiv({ cls: "ic-summary" });
+    const chip = (n: number, label: string, cls: string) => {
+      if (!n) return;
+      const c = sum.createSpan({ cls: `ic-sum ${cls}` });
+      c.createEl("b", { text: String(n) });
+      c.createSpan({ text: label });
+    };
+    chip(count("review"), "則待你確認", "is-review");
+    chip(count("move"), "則自動歸檔", "is-move");
+    chip(count("skip"), "則略過", "is-skip");
 
     if (this.decisions.length === 0) {
-      contentEl.createEl("p", { text: "收件匣是空的。" });
+      const empty = contentEl.createDiv({ cls: "ic-empty" });
+      empty.createDiv({ cls: "ic-empty-art" });
+      empty.createEl("p", { text: "收件匣是空的，沒有要整理的筆記。" });
+      const ok = contentEl.createDiv({ cls: "ic-footer" }).createEl("button", { cls: "mod-cta", text: "好" });
+      ok.onclick = () => this.close();
       return;
     }
 
-    const table = contentEl.createEl("table", { cls: "ic-table" });
-    const hr = table.createEl("tr");
-    ["筆記", "處理", "資料夾", "信心", "原因"].forEach((h) => hr.createEl("th", { text: h }));
-    this.decisions.forEach((d, idx) => {
-      const tr = table.createEl("tr", { cls: `ic-row-${d.kind}` });
+    const wrap = contentEl.createDiv({ cls: "ic-table-wrap" });
+    const table = wrap.createEl("table", { cls: "ic-table" });
+    const hr = table.createEl("thead").createEl("tr");
+    ["筆記", "處理", "放到", "信心", "原因"].forEach((h) => hr.createEl("th", { text: h }));
+    const body = table.createEl("tbody");
+    previewOrder(this.decisions).forEach((d, idx) => {
+      const tr = body.createEl("tr", { cls: `ic-row-${d.kind}` });
       tr.style.setProperty("--ic-i", String(Math.min(idx, 20)));
-      tr.createEl("td", { text: d.note.basename });
-      tr.createEl("td", { text: d.kind === "move" ? "自動歸檔" : d.kind === "review" ? "待整理" : "略過" });
-      tr.createEl("td", { text: d.target ?? "—" });
-      tr.createEl("td", { text: d.confidence.toFixed(2) });
-      tr.createEl("td", { text: d.reasons.join("；") });
+      tr.createEl("td", { cls: "ic-name", text: d.note.basename, attr: { title: d.note.path } });
+      tr.createEl("td").createSpan({ cls: `ic-kind is-${d.kind}`, text: d.kind === "move" ? "自動歸檔" : d.kind === "review" ? "待確認" : "略過" });
+      tr.createEl("td", { cls: "ic-target", text: d.target ?? "—", attr: { title: d.target ?? "" } });
+      confMeter(tr.createEl("td"), d.confidence);
+      const why = tr.createEl("td", { cls: "ic-why" });
+      if (d.kind !== "move") tagChip(why, d.reasons);
+      why.createSpan({ cls: "ic-reason", text: d.reasons.join("；") });
     });
 
     const footer = contentEl.createDiv({ cls: "ic-footer" });
     const cancel = footer.createEl("button", { text: "取消" });
     cancel.onclick = () => this.close();
-    const go = footer.createEl("button", { cls: "mod-cta", text: "開始整理" });
+    const n = count("move") + count("review");
+    const go = footer.createEl("button", { cls: "mod-cta", text: n ? `開始整理 ${n} 則` : "開始整理" });
+    go.disabled = n === 0;
     go.onclick = () => {
       this.close();
       this.onConfirm();

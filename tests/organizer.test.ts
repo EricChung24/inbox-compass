@@ -84,3 +84,10 @@ test("復原：全部搬回收件匣，路由欄位清掉，內容不變", async
     v.cleanup();
   }
 });
+
+test("整理時回報進度：略過的不算", async () => {
+  const v = sampleVault();
+  const seen: string[] = [];
+  await apply(v, S, await plan(v, S), (done, total) => seen.push(`${done}/${total}`));
+  assert.deepEqual(seen, ["1/4", "2/4", "3/4", "4/4"]);
+});

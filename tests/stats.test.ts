@@ -40,7 +40,9 @@ test("週回顧筆記：數字、資料夾、連結、待辦", () => {
   const md = weeklyReview(h, now, { inbox: 2, review: 0 });
   assert.match(md, /^---\ntype: weekly-review\n/);
   assert.match(md, /compass: skip/);
-  assert.match(md, new RegExp(`# 整理週回顧 ${isoWeek(now)}`));
+  assert.match(md, new RegExp(`week: ${isoWeek(now)}`));
+  assert.match(md, /> \[!summary\]/);
+  assert.doesNotMatch(md, /^# /m);
   assert.match(md, /歸檔了 \*\*3\*\* 則筆記：自動 2 則，你確認 1 則/);
   assert.match(md, /1\. Areas\/會議：2 則/);
   assert.match(md, /\[\[Areas\/會議\/月會\|月會\]\]（你確認）/);

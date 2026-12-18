@@ -135,7 +135,17 @@ export default class InboxCompassPlugin extends Plugin {
   }
 
   private async runApply(decisions: Parameters<typeof apply>[2]) {
-    const records = await apply(this.vaultPort, this.settings, decisions);
+    // 一次整理很多則時顯示進度，才不會像當掉
+    const total = decisions.filter((d) => d.kind !== "skip").length;
+    const progress = total >= 15 ? new Notice(`整理中…0 / ${total}（Obsidian 還在建立索引時會慢一點）`, 0) : null;
+    let records: Awaited<ReturnType<typeof apply>>;
+    try {
+      records = await apply(this.vaultPort, this.settings, decisions, (done) => {
+        if (progress && (done % 5 === 0 || done === total)) progress.setMessage(`整理中…${done} / ${total}`);
+      });
+    } finally {
+      progress?.hide();
+    }
     const at = Date.now();
     const filed = records.filter((r) => r.kind === "move").map((r): FiledEntry => ({ at, to: r.to, how: "auto" }));
     if (records.length) {
@@ -169,7 +179,7 @@ export default class InboxCompassPlugin extends Plugin {
       const to = await resolveReview(this.vaultPort, file.path, folder);
       this.history = addEntries(this.history, [{ at: Date.now(), to, how: "you" }]);
       await this.saveSettings();
-      new Notice(`已放到 ${to}`);
+      new Notice(`已放到 ${to.includes("/") ? to.slice(0, to.lastIndexOf("/")) : "根目錄"}`);
       this.refreshViews();
     } catch (e) {
       this.fail(e);
@@ -215,7 +225,7 @@ export default class InboxCompassPlugin extends Plugin {
       const existing = this.app.vault.getAbstractFileByPath(path);
       const file = existing instanceof TFile ? (await this.app.vault.modify(existing, text), existing) : await this.app.vault.create(path, text);
       await this.app.workspace.getLeaf("tab").openFile(file);
-      new Notice(`週回顧寫好了：${path}`);
+      new Notice(`週回顧寫好了：${file.basename}`);
     } catch (e) {
       this.fail(e);
     }

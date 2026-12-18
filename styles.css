@@ -14,22 +14,55 @@
   background: var(--background-secondary);
 }
 .inbox-compass-review .ic-title { font-weight: var(--font-semibold); cursor: pointer; }
-.inbox-compass-review .ic-meta { display: flex; justify-content: space-between; gap: 8px; font-size: var(--font-ui-small); color: var(--text-muted); margin-top: 4px; }
-.inbox-compass-review .ic-conf { font-variant-numeric: tabular-nums; }
-.inbox-compass-review .ic-reason { font-size: var(--font-ui-smaller); color: var(--text-faint); margin-top: 4px; }
+.inbox-compass-review .ic-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: var(--font-ui-small); color: var(--text-muted); margin-top: 4px; }
+.inbox-compass-review .ic-where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inbox-compass-review .ic-arrow { color: var(--interactive-accent); margin-right: 4px; }
+.inbox-compass-review .ic-why { margin-top: 6px; line-height: 1.5; }
+.inbox-compass-review .ic-reason { font-size: var(--font-ui-smaller); color: var(--text-faint); }
 .inbox-compass-review .ic-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 
 .inbox-compass-preview { min-width: 0; }
 .modal.inbox-compass-preview-modal { width: min(880px, 94vw); max-width: 94vw; }
-.inbox-compass-preview .ic-table td:last-child { overflow-wrap: anywhere; min-width: 12em; }
-.inbox-compass-preview .ic-table td:nth-child(2) { white-space: nowrap; }
+.inbox-compass-preview h3 { margin-top: 0; }
+.inbox-compass-preview .ic-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.inbox-compass-preview .ic-sum { display: inline-flex; align-items: baseline; gap: 4px; padding: 4px 12px; border-radius: 999px; font-size: var(--font-ui-small); background: var(--background-secondary); border: 1px solid var(--background-modifier-border); }
+.inbox-compass-preview .ic-sum b { font-size: 1.25em; font-variant-numeric: tabular-nums; }
+.inbox-compass-preview .ic-sum.is-review b { color: var(--text-warning); }
+.inbox-compass-preview .ic-sum.is-move b { color: var(--text-success); }
+.inbox-compass-preview .ic-sum.is-skip { color: var(--text-muted); }
+.inbox-compass-preview .ic-table-wrap { max-height: min(60vh, 560px); overflow: auto; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); }
 .inbox-compass-preview .ic-table { width: 100%; border-collapse: collapse; font-size: var(--font-ui-small); }
+.inbox-compass-preview .ic-table th { position: sticky; top: 0; z-index: 1; background: var(--background-secondary); color: var(--text-muted); font-weight: var(--font-medium, 500); font-size: var(--font-ui-smaller); }
 .inbox-compass-preview .ic-table th,
-.inbox-compass-preview .ic-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--background-modifier-border); vertical-align: top; }
-.inbox-compass-preview .ic-row-move td:nth-child(2) { color: var(--text-success); }
-.inbox-compass-preview .ic-row-review td:nth-child(2) { color: var(--text-warning); }
-.inbox-compass-preview .ic-row-skip td:nth-child(2) { color: var(--text-faint); }
-.inbox-compass-preview .ic-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.inbox-compass-preview .ic-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--background-modifier-border); vertical-align: top; }
+.inbox-compass-preview .ic-table tbody tr:last-child td { border-bottom: none; }
+.inbox-compass-preview .ic-table .ic-name { font-weight: var(--font-semibold); white-space: nowrap; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
+.inbox-compass-preview .ic-table td:nth-child(2), .inbox-compass-preview .ic-table td:nth-child(4) { white-space: nowrap; }
+.inbox-compass-preview .ic-table .ic-target { color: var(--text-muted); white-space: nowrap; max-width: 14em; overflow: hidden; text-overflow: ellipsis; }
+.inbox-compass-preview .ic-table .ic-why { overflow-wrap: anywhere; min-width: 12em; line-height: 1.5; }
+.inbox-compass-preview .ic-table .ic-reason { color: var(--text-muted); }
+.inbox-compass-preview .ic-row-skip td { opacity: .6; }
+.inbox-compass-preview .ic-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.inbox-compass-preview .ic-empty { text-align: center; padding: 16px 8px 4px; color: var(--text-muted); }
+
+/* 處理方式標籤、原因標籤 */
+.ic-kind, .ic-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--font-ui-smaller); line-height: 1.6; white-space: nowrap; }
+.ic-kind.is-move { color: var(--text-success); background: rgba(var(--color-green-rgb, 8,185,78), .12); }
+.ic-kind.is-review { color: var(--text-warning); background: rgba(var(--color-orange-rgb, 236,117,0), .13); }
+.ic-kind.is-skip { color: var(--text-faint); background: var(--background-modifier-hover); }
+.ic-tag { margin-right: 6px; border: 1px solid currentColor; }
+.ic-tag.is-warn { color: var(--text-warning); }
+.ic-tag.is-info { color: var(--text-accent); }
+.ic-tag.is-muted { color: var(--text-faint); }
+
+/* 信心長條 */
+.ic-meter { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; font-family: var(--font-interface); }
+.ic-meter-bar { width: 44px; height: 5px; border-radius: 3px; background: var(--background-modifier-border); overflow: hidden; }
+.ic-meter-fill { display: block; height: 100%; width: calc(var(--ic-c, 0) * 100%); border-radius: inherit; background: var(--text-success); transform-origin: 0 50%; animation: ic-fill .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--ic-i, 0) * 35ms + 150ms); }
+.ic-meter.is-mid .ic-meter-fill { background: var(--text-warning); }
+.ic-meter.is-low .ic-meter-fill { background: var(--text-error); }
+.ic-meter-num { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+@keyframes ic-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 .ic-rule { border-left: 3px solid var(--interactive-accent); padding-left: 10px; margin-bottom: 18px; }
 
@@ -43,7 +76,7 @@
   font-family: var(--ic-font-body);
 }
 .ic-hand h2, .ic-hand h3, .ic-hand h4, .ic-hand .ic-title, .ic-hand .ic-tour-title { font-family: var(--ic-font); letter-spacing: .01em; }
-.ic-hand .ic-conf, .ic-hand td:nth-child(4) { font-family: var(--font-interface); }
+.ic-hand .ic-meter, .ic-hand .ic-sum b { font-family: var(--font-interface); }
 
 /* ── 動態效果 ── */
 @keyframes ic-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -65,16 +98,16 @@
 .inbox-compass-review .ic-empty { text-align: center; padding: 24px 8px; animation: ic-rise .5s ease both; }
 .inbox-compass-review .ic-empty p { margin: 6px 0; }
 .inbox-compass-review .ic-empty-sub { font-size: var(--font-ui-smaller); color: var(--text-faint); }
-.inbox-compass-review .ic-empty-art {
+.ic-empty-art {
   width: 46px; height: 46px; margin: 0 auto 8px; border-radius: 50%;
   border: 2px solid var(--interactive-accent); position: relative; animation: ic-float 3.6s ease-in-out infinite;
 }
-.inbox-compass-review .ic-empty-art::after {
+.ic-empty-art::after {
   content: ""; position: absolute; left: 50%; top: 6px; width: 4px; height: 17px; margin-left: -2px;
   background: var(--interactive-accent); border-radius: 2px; transform-origin: 50% 100%; animation: ic-spin 6s linear infinite;
 }
 .inbox-compass-preview h3, .inbox-compass-preview > p { animation: ic-fade .3s ease both; }
-.inbox-compass-preview .ic-table tr { animation: ic-rise .35s ease both; animation-delay: calc(var(--ic-i, 0) * 35ms + 80ms); }
+.inbox-compass-preview .ic-table tbody tr { animation: ic-rise .35s ease both; animation-delay: calc(var(--ic-i, 0) * 35ms + 80ms); }
 .inbox-compass-preview .ic-table tr:hover td { background: var(--background-modifier-hover); }
 
 /* ── 新手導覽 ── */
@@ -86,7 +119,7 @@
 .ic-tour-modal .modal-content.is-in > :nth-child(4) { animation-delay: 120ms; }
 .ic-tour-step { font-size: var(--font-ui-smaller); color: var(--text-faint); margin-top: 6px; }
 .ic-tour-title { margin: 4px 0 6px; font-size: 1.5em; }
-.ic-tour-text { color: var(--text-muted); line-height: 1.7; margin: 0 0 12px; }
+.ic-tour-text { color: var(--text-muted); line-height: 1.7; margin: 0 0 12px; text-wrap: pretty; }
 .ic-tour-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
 .ic-tour-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--background-modifier-border); transition: width .25s ease, background .25s ease; }
 .ic-tour-dots span.is-on { width: 20px; border-radius: 4px; background: var(--interactive-accent); }
@@ -142,7 +175,7 @@
 .ic-copy { margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--background-modifier-border); font-size: var(--font-ui-smaller); color: var(--text-faint); text-align: center; line-height: 1.8; }
 
 @media (prefers-reduced-motion: reduce) {
-  .inbox-compass-review *, .inbox-compass-preview *, .ic-tour-modal *, .ic-art i, .ic-art i::after { animation: none !important; transition: none !important; }
+  .inbox-compass-review *, .inbox-compass-preview *, .ic-meter-fill, .ic-tour-modal *, .ic-art i, .ic-art i::after { animation: none !important; transition: none !important; }
 }
 
 /* ── 每日整理小報 ── */
@@ -164,3 +197,16 @@
 .inbox-compass-review .ic-dup { margin-top: 6px; font-size: var(--font-ui-smaller); color: var(--text-warning); }
 .inbox-compass-review .ic-dup a { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .ic-report, .ic-report * { animation: none !important; } }
+
+/* Narrow screens: each preview row becomes a small card instead of a wide table */
+@media (max-width: 600px) {
+  .inbox-compass-preview .ic-table thead { display: none; }
+  .inbox-compass-preview .ic-table, .inbox-compass-preview .ic-table tbody { display: block; }
+  .inbox-compass-preview .ic-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 9px 11px; border-bottom: 1px solid var(--background-modifier-border); }
+  .inbox-compass-preview .ic-table tbody tr:last-child { border-bottom: none; }
+  .inbox-compass-preview .ic-table td { padding: 0; border: none; min-width: 0; }
+  .inbox-compass-preview .ic-table .ic-name { max-width: none; white-space: normal; }
+  .inbox-compass-preview .ic-table .ic-target { max-width: none; }
+  .inbox-compass-preview .ic-table .ic-why { grid-column: 1 / -1; min-width: 0; }
+  .inbox-compass-preview .ic-table-wrap { overflow-x: hidden; }
+}
