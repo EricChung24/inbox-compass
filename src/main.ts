@@ -1,5 +1,5 @@
-import { setHandFonts } from "./fonts.ts";
-import { Modal, Notice, Plugin, TFile, TFolder } from "obsidian";
+import { setBrandFonts } from "./fonts.ts";
+import { debounce, Modal, Notice, Plugin, TFile, TFolder } from "obsidian";
 import { buildAgentsDoc } from "./agents.ts";
 import { DEFAULT_SETTINGS } from "./defaults.ts";
 import { ObsidianVault } from "./obsidianPort.ts";
@@ -7,7 +7,7 @@ import { apply, plan, resolveReview, undo } from "./organizer.ts";
 import { decide, isInFolder } from "./router.ts";
 import { CompassSettingTab } from "./settingsTab.ts";
 import type { CompassSettings, MoveRecord, RouteDecision } from "./types.ts";
-import { CiteSearchModal, PreviewModal, REVIEW_VIEW, ReviewView } from "./views.ts";
+import { CiteSearchModal, PreviewModal, REVIEW_VIEW, ReviewView, reducedMotion } from "./views.ts";
 import { TourModal } from "./tour.ts";
 import { addEntries, dailyReport, findDuplicates, isoWeek, removeEntries, weeklyReview, type FiledEntry } from "./stats.ts";
 
@@ -26,8 +26,8 @@ export default class InboxCompassPlugin extends Plugin {
 
   async onload() {
     await this.loadSettings();
-    setHandFonts(this.settings.handwriting);
-    this.register(() => setHandFonts(false));
+    setBrandFonts(this.settings.handwriting);
+    this.register(() => setBrandFonts(false));
     this.vaultPort = new ObsidianVault(this.app);
 
     this.registerView(REVIEW_VIEW, (leaf) => new ReviewView(leaf, this));
@@ -49,7 +49,7 @@ export default class InboxCompassPlugin extends Plugin {
     this.addCommand({ id: "weekly-review", name: "產生本週整理回顧", callback: () => this.writeWeeklyReview() });
     this.addCommand({ id: "tour", name: "顯示新手導覽", callback: () => this.showTour() });
 
-    // 佇列有變動就重畫側邊欄
+    // 佇列有變動就重畫側邊欄（refreshViews 本身會把連發的事件合併成一次）
     const refresh = () => this.refreshViews();
     this.registerEvent(this.app.vault.on("rename", refresh));
     this.registerEvent(this.app.vault.on("delete", refresh));
@@ -89,6 +89,7 @@ export default class InboxCompassPlugin extends Plugin {
     for (const t of this.pending.values()) window.clearTimeout(t);
     // 停用外掛時，把還開著的視窗一起關掉，不留在畫面上
     for (const m of [...this.modals]) m.close();
+    this.refreshViews.cancel();
   }
 
   private modals = new Set<Modal>();
@@ -111,12 +112,13 @@ export default class InboxCompassPlugin extends Plugin {
     await this.saveData({ settings: this.settings, lastBatch: this.lastBatch, history: this.history } satisfies StoredData);
   }
 
-  refreshViews() {
+  /** 重畫待整理側欄。一次搬很多檔時事件會連發，合併成 0.1 秒後畫一次，畫面才不會一直閃 */
+  refreshViews = debounce(() => {
     for (const leaf of this.app.workspace.getLeavesOfType(REVIEW_VIEW)) {
       const v = leaf.view;
       if (v instanceof ReviewView) v.render();
     }
-  }
+  }, 100, true);
 
   async openReview() {
     const existing = this.app.workspace.getLeavesOfType(REVIEW_VIEW)[0];
@@ -196,7 +198,8 @@ export default class InboxCompassPlugin extends Plugin {
       const to = await resolveReview(this.vaultPort, file.path, folder);
       this.history = addEntries(this.history, [{ at: Date.now(), to, how: "you" }]);
       await this.saveSettings();
-      new Notice(`已放到 ${to.includes("/") ? to.slice(0, to.lastIndexOf("/")) : "根目錄"}`);
+      // 待整理卡片上已經蓋了「已放到…」的章；關掉動畫時才另外跳提示
+      if (reducedMotion()) new Notice(`已放到 ${to.includes("/") ? to.slice(0, to.lastIndexOf("/")) : "根目錄"}`);
       this.refreshViews();
     } catch (e) {
       this.fail(e);

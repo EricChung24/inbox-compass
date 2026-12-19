@@ -1,11 +1,13 @@
 import { requestUrl } from "obsidian";
 
 /**
- * 手寫風字體（霞鶩文楷 TC、Caveat，SIL OFL 1.1）從 Google Fonts 載入。
- * 只有「手寫風字體」打開時才會連網；關掉或停用外掛時把字體拿掉。
- * 用瀏覽器的 FontFace 介面載入，字體按需要的字元分段下載，不會一次抓整套。
+ * 介面字體：iPhone、iPad、Mac 直接用系統內建的蘋方（PingFang TC），外掛不附、也不下載蘋方。
+ * 其他裝置沒有蘋方，就用長得很像的思源黑體 Noto Sans TC（SIL OFL 1.1），從 Google Fonts 載入。
+ * 字體清單把蘋方排在前面，所以 Apple 裝置用不到思源黑體，瀏覽器也就不會去下載它；
+ * 其他裝置只下載畫面上真的用到的字元分段，不會一次抓整套。
+ * 只有「page-369 字體」打開時才會連網；關掉或停用外掛時把字體拿掉。
  */
-const CSS_URL = "https://fonts.googleapis.com/css2?family=Caveat:wght@500..700&family=LXGW+WenKai+TC:wght@400;700&display=swap";
+const CSS_URL = "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap";
 
 let faces: FontFace[] = [];
 let faceDoc: Document | null = null;
@@ -29,7 +31,7 @@ export function parseFontCss(css: string): { family: string; src: string; desc: 
   return out;
 }
 
-export function setHandFonts(on: boolean, doc: Document = activeDocument): void {
+export function setBrandFonts(on: boolean, doc: Document = activeDocument): void {
   if (!on) {
     for (const f of faces) faceDoc?.fonts.delete(f);
     faceDoc = null;

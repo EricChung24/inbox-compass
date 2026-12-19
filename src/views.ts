@@ -12,13 +12,13 @@ export const REVIEW_VIEW = "inbox-compass-review";
 /** 系統設定「減少動態效果」時就不播動畫 */
 export const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
-/** 數字從 0 跳到目標值 */
-function countUp(el: HTMLElement, to: number) {
-  if (reducedMotion() || to <= 0) { el.setText(String(to)); return; }
-  const start = performance.now(), dur = 700;
+/** 數字從 from 跳到 to（第一次打開從 0 開始；之後只在數字變多時跳一下） */
+function countUp(el: HTMLElement, to: number, from = 0) {
+  if (reducedMotion() || to <= from) { el.setText(String(to)); return; }
+  const start = performance.now(), dur = from ? 480 : 700;
   const tick = () => {
     const p = Math.max(0, Math.min(1, (performance.now() - start) / dur));
-    el.setText(String(Math.round(to * (1 - Math.pow(1 - p, 3)))));
+    el.setText(String(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)))));
     if (p < 1) window.requestAnimationFrame(tick);
   };
   window.requestAnimationFrame(tick);
@@ -62,6 +62,10 @@ export class FolderPicker extends FuzzySuggestModal<TFolder> {
 /** 側邊欄：待整理佇列 */
 export class ReviewView extends ItemView {
   plugin: InboxCompassPlugin;
+  /** 上一次畫過的卡片和數字：重畫時只有新出現的卡片播進場動畫，數字只在變多時跳動 */
+  private seen = new Set<string>();
+  private prevNums: number[] = [];
+  private prevCount = -1;
   constructor(leaf: WorkspaceLeaf, plugin: InboxCompassPlugin) {
     super(leaf);
     this.plugin = plugin;
@@ -82,12 +86,20 @@ export class ReviewView extends ItemView {
   /** 每日整理小報：今天歸檔幾則、連續天數、最活躍資料夾 */
   private renderReport(root: HTMLElement) {
     const r = this.plugin.report();
+    const again = this.prevNums.length > 0;
     const box = root.createDiv({ cls: "ic-report" });
+    if (again) box.addClass("ic-still");
+    const prev = this.prevNums;
+    this.prevNums = [r.today, r.streak, r.week];
+    let i = 0;
     const cell = (n: number, label: string, cls = "") => {
+      const old = again ? prev[i] ?? 0 : 0;
+      i++;
       const c = box.createDiv({ cls: `ic-stat ${cls}` });
-      const num = c.createDiv({ cls: "ic-num", text: "0" });
+      const num = c.createDiv({ cls: "ic-num", text: String(old) });
       c.createDiv({ cls: "ic-lbl", text: label });
-      countUp(num, n);
+      countUp(num, n, old);
+      if (again && n > old && !reducedMotion()) c.addClass("is-bump");
     };
     cell(r.today, "今天歸檔");
     cell(r.streak, "連續天數", r.streak >= 2 ? "is-hot" : "");
@@ -110,8 +122,14 @@ export class ReviewView extends ItemView {
       .filter((f) => isInFolder(f.path, s.reviewFolder))
       .sort((a, b) => b.stat.mtime - a.stat.mtime);
 
+    const again = this.prevCount >= 0;
     const head = root.createDiv({ cls: "ic-head" });
-    head.createEl("h4", { text: `待整理（${files.length}）` });
+    if (again) head.addClass("ic-still");
+    const h = head.createEl("h4", { text: "待整理（" });
+    const cnt = h.createSpan({ cls: "ic-count", text: String(files.length) });
+    h.appendText("）");
+    if (again && files.length !== this.prevCount && !reducedMotion()) cnt.addClass(files.length < this.prevCount ? "is-down" : "is-up");
+    this.prevCount = files.length;
     const btn = head.createEl("button", { text: "整理收件匣" });
     btn.onclick = () => this.plugin.openPreview();
     this.renderReport(root);
@@ -125,17 +143,26 @@ export class ReviewView extends ItemView {
     }
 
     const dups = this.plugin.duplicates();
-    files.forEach((file, idx) => {
+    const seen = this.seen;
+    this.seen = new Set(files.map((f) => f.path));
+    let fresh = 0;
+    files.forEach((file) => {
       const fm = this.app.metadataCache.getFileCache(file)?.frontmatter ?? {};
       const suggestion = String(fm[ROUTE_FIELDS.suggestion] ?? "");
       const conf = Number(fm[ROUTE_FIELDS.confidence] ?? 0);
       const reason = String(fm[ROUTE_FIELDS.reason] ?? "");
 
       const card = root.createDiv({ cls: "ic-card" });
-      card.style.setProperty("--ic-i", String(Math.min(idx, 12)));
-      const leave = (go: () => Promise<void>) => {
-        card.addClass("is-leaving");
-        window.setTimeout(() => { void go(); }, reducedMotion() ? 0 : 280);
+      if (seen.has(file.path)) card.addClass("ic-still");
+      else card.style.setProperty("--ic-i", String(Math.min(fresh++, 12)));
+      // 按下後：卡片蓋上「已放到…」的章，再收起來，最後才真的搬檔
+      const leave = (to: string, go: () => Promise<void>) => {
+        if (card.hasClass("is-done")) return;
+        if (reducedMotion()) { void go(); return; }
+        card.addClass("is-done");
+        card.createDiv({ cls: "ic-stamp", text: `已放到 ${to || "根目錄"}` });
+        window.setTimeout(() => card.addClass("is-leaving"), 420);
+        window.setTimeout(() => { void go(); }, 720);
       };
       const title = card.createEl("a", { cls: "ic-title", text: file.basename });
       title.onclick = () => { void this.app.workspace.getLeaf(false).openFile(file); };
@@ -160,10 +187,10 @@ export class ReviewView extends ItemView {
       const actions = card.createDiv({ cls: "ic-actions" });
       if (suggestion) {
         const ok = actions.createEl("button", { cls: "mod-cta", text: "接受建議" });
-        ok.onclick = () => leave(() => this.plugin.resolve(file, suggestion));
+        ok.onclick = () => leave(suggestion, () => this.plugin.resolve(file, suggestion));
       }
       const other = actions.createEl("button", { text: "放到別處…" });
-      other.onclick = () => new FolderPicker(this.app, (f) => leave(() => this.plugin.resolve(file, f.path))).open();
+      other.onclick = () => new FolderPicker(this.app, (f) => leave(f.path, () => this.plugin.resolve(file, f.path))).open();
     });
   }
 }

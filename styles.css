@@ -74,13 +74,13 @@
 .ic-hit .ic-hit-text mark { background: rgba(var(--color-accent-rgb, 124, 92, 255), .22); color: inherit; border-radius: 3px; padding: 0 2px; }
 .ic-hit .ic-hit-src { font-size: var(--font-ui-smaller); color: var(--text-faint); }
 
-/* ── 手寫風字體（可在設定關掉） ── */
+/* ── 蘋方字體（可在設定關掉）：Apple 裝置用內建蘋方，其他裝置用思源黑體 ── */
 .ic-hand {
-  --ic-font: "Caveat", "LXGW WenKai TC", var(--font-interface);
-  --ic-font-body: "LXGW WenKai TC", var(--font-interface);
+  --ic-font: "PingFang TC", "PingFang SC", "Noto Sans TC", var(--font-interface);
+  --ic-font-body: "PingFang TC", "PingFang SC", "Noto Sans TC", var(--font-interface);
   font-family: var(--ic-font-body);
 }
-.ic-hand h2, .ic-hand h3, .ic-hand h4, .ic-hand .ic-title, .ic-hand .ic-tour-title { font-family: var(--ic-font); letter-spacing: .01em; }
+.ic-hand h2, .ic-hand h3, .ic-hand h4, .ic-hand .ic-title, .ic-hand .ic-tour-title { font-family: var(--ic-font); letter-spacing: .02em; }
 .ic-hand .ic-meter, .ic-hand .ic-sum b { font-family: var(--font-interface); }
 
 /* ── 動態效果 ── */
@@ -96,10 +96,41 @@
   transition: transform .28s ease, opacity .28s ease, box-shadow .2s ease, border-color .2s ease, max-height .28s ease, margin .28s ease, padding .28s ease;
   max-height: 400px;
 }
-.inbox-compass-review .ic-card:hover { border-color: var(--interactive-accent); box-shadow: 0 4px 14px rgba(0,0,0,.12); transform: translateY(-1px); }
-.inbox-compass-review .ic-card.is-leaving { opacity: 0; transform: translateX(24px) scale(.97); max-height: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+@media (hover: hover) {
+  .inbox-compass-review .ic-card:hover { border-color: var(--interactive-accent); box-shadow: 0 4px 14px rgba(0,0,0,.12); transform: translateY(-1px); }
+}
+/* 重畫時，已經在畫面上的卡片和數字不再重播進場動畫，畫面才不會閃 */
+.inbox-compass-review .ic-still.ic-still, .inbox-compass-review .ic-still .ic-meter-fill { animation: none; }
+/* 接受建議：先蓋上「已放到…」的章，再往右收起來 */
+.inbox-compass-review .ic-card { position: relative; }
+.inbox-compass-review .ic-card.is-done { border-color: var(--text-success); }
+.inbox-compass-review .ic-card.is-done > :not(.ic-stamp) { opacity: .35; transition: opacity .25s ease; }
+.inbox-compass-review .ic-stamp {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px;
+  font-weight: var(--font-semibold); color: var(--text-success); text-align: center; border-radius: inherit;
+  background: color-mix(in srgb, var(--text-success) 10%, transparent); pointer-events: none;
+  animation: ic-stamp .42s cubic-bezier(.2,.9,.25,1.25) both;
+}
+.inbox-compass-review .ic-stamp::before {
+  content: ""; flex: none; width: 18px; height: 10px; margin-top: -4px;
+  border: solid currentColor; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) scale(0); transform-origin: 30% 70%;
+  animation: ic-tick .3s .14s cubic-bezier(.2,.9,.25,1.4) forwards;
+}
+@keyframes ic-stamp { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: none; } }
+@keyframes ic-tick { to { transform: rotate(-45deg) scale(1); } }
+.inbox-compass-review .ic-card.is-leaving { opacity: 0; transform: translateX(28px) scale(.97); max-height: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; overflow: hidden;
+  transition: transform .3s cubic-bezier(.4,0,.2,1), opacity .25s ease, max-height .3s cubic-bezier(.4,0,.2,1) .05s, margin .3s ease .05s, padding .3s ease .05s; }
+/* 待整理數字：少一則往上滑走，多一則往下掉進來 */
+.inbox-compass-review .ic-count { display: inline-block; font-variant-numeric: tabular-nums; }
+.inbox-compass-review .ic-count.is-down { animation: ic-count-down .38s cubic-bezier(.2,.8,.2,1) both; }
+.inbox-compass-review .ic-count.is-up { animation: ic-count-up .38s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ic-count-down { from { opacity: 0; transform: translateY(.6em); } }
+@keyframes ic-count-up { from { opacity: 0; transform: translateY(-.6em); } }
+/* 小報數字變多時跳一下 */
+.ic-report .ic-stat.is-bump .ic-num { animation: ic-bump .5s cubic-bezier(.2,.9,.25,1.4); }
+@keyframes ic-bump { 30% { transform: scale(1.22); color: var(--text-success); } }
 .inbox-compass-review .ic-actions button { transition: transform .15s ease; }
-.inbox-compass-review .ic-actions button:active { transform: scale(.96); }
+.inbox-compass-review .ic-actions button:active { transform: scale(.95); transition-duration: .06s; }
 .inbox-compass-review .ic-empty { text-align: center; padding: 24px 8px; animation: ic-rise .5s ease both; }
 .inbox-compass-review .ic-empty p { margin: 6px 0; }
 .inbox-compass-review .ic-empty-sub { font-size: var(--font-ui-smaller); color: var(--text-faint); }
@@ -190,7 +221,7 @@
   border: 1px solid var(--background-modifier-border); animation: ic-rise .45s ease both;
 }
 .ic-report .ic-stat { text-align: center; }
-.ic-report .ic-num { font-family: var(--ic-font, var(--font-interface)); font-size: 1.9em; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ic-report .ic-num { font-family: var(--ic-font, var(--font-interface)); font-size: 1.6em; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .ic-report .ic-lbl { font-size: var(--font-ui-smaller); color: var(--text-muted); }
 .ic-report .is-hot .ic-num { color: var(--color-orange, #e8833a); }
 .ic-report .is-hot .ic-num::after { content: ""; display: inline-block; width: .38em; height: .5em; margin-left: .15em; vertical-align: .2em;
