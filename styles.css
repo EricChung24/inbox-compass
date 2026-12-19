@@ -66,8 +66,13 @@
 
 .ic-rule { border-left: 3px solid var(--interactive-accent); padding-left: 10px; margin-bottom: 18px; }
 
-.ic-hit .ic-hit-src { font-size: var(--font-ui-smaller); color: var(--text-muted); }
-.ic-hit .ic-hit-text { margin-top: 2px; }
+.ic-hit { display: flex; flex-direction: column; gap: 3px; }
+.ic-hit .ic-hit-head { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.ic-hit .ic-hit-name { font-weight: var(--font-semibold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ic-hit .ic-hit-heading { color: var(--text-muted); font-size: var(--font-ui-smaller); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ic-hit .ic-hit-text { color: var(--text-normal); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ic-hit .ic-hit-text mark { background: rgba(var(--color-accent-rgb, 124, 92, 255), .22); color: inherit; border-radius: 3px; padding: 0 2px; }
+.ic-hit .ic-hit-src { font-size: var(--font-ui-smaller); color: var(--text-faint); }
 
 /* ── 手寫風字體（可在設定關掉） ── */
 .ic-hand {

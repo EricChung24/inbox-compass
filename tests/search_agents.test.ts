@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { search, toCitation } from "../src/search.ts";
+import { search, highlightParts, toCitation } from "../src/search.ts";
 import { buildAgentsDoc } from "../src/agents.ts";
 import { DEFAULT_SETTINGS } from "../src/defaults.ts";
 
@@ -38,4 +38,24 @@ test("AI 規則檔包含門檻、受保護資料夾和每條規則", () => {
   assert.match(doc, /`Core\/`：\*\*受保護\*\*/);
   for (const r of DEFAULT_SETTINGS.rules) assert.ok(doc.includes(r.name));
   assert.ok(!doc.includes(".obsidian/"));
+});
+
+test("搜尋可以排除資料夾（例如整理紀錄）", () => {
+  const d = [{ path: "_compass/整理紀錄.md", content: "複利 複利" }, { path: "Notes/a.md", content: "複利的力量" }];
+  assert.deepEqual(search(d, "複利", 30, ["_compass"]).map((h) => h.path), ["Notes/a.md"]);
+});
+
+test("長段落只截出關鍵字附近", () => {
+  const long = "前言".repeat(150) + "關鍵句在這裡" + "後記".repeat(150);
+  const h = search([{ path: "x.md", content: long }], "關鍵句")[0];
+  assert.ok(h.snippet.includes("關鍵句"));
+  assert.ok(h.snippet.startsWith("…") && h.snippet.endsWith("…"));
+  assert.ok(h.snippet.length <= 224);
+});
+
+test("highlightParts 標出關鍵字", () => {
+  assert.deepEqual(highlightParts("每週會議很重要", "會議"), [
+    { text: "每週", hit: false }, { text: "會議", hit: true }, { text: "很重要", hit: false },
+  ]);
+  assert.deepEqual(highlightParts("abc", ""), [{ text: "abc", hit: false }]);
 });

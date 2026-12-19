@@ -3,7 +3,7 @@ import { App, FuzzySuggestModal, ItemView, MarkdownView, Modal, Notice, SuggestM
 import type InboxCompassPlugin from "./main.ts";
 import { ROUTE_FIELDS } from "./organizer.ts";
 import { isInFolder } from "./router.ts";
-import { search, toCitation, type SearchDoc, type SearchHit } from "./search.ts";
+import { highlightParts, search, toCitation, type SearchDoc, type SearchHit } from "./search.ts";
 import { confidenceLevel, previewOrder, reasonTag } from "./tags.ts";
 import type { RouteDecision } from "./types.ts";
 
@@ -243,9 +243,17 @@ export class PreviewModal extends Modal {
 export class CiteSearchModal extends SuggestModal<SearchHit> {
   docs: SearchDoc[] = [];
   ready: Promise<void>;
-  constructor(app: App) {
+  private query = "";
+  constructor(app: App, private exclude: string[] = []) {
     super(app);
+    this.modalEl.addClass("ic-cite");
     this.setPlaceholder("輸入關鍵字，用空白分開多個詞");
+    this.emptyStateText = "找不到符合的段落，換個關鍵字試試";
+    this.setInstructions([
+      { command: "↑↓", purpose: "選段落" },
+      { command: "↵", purpose: "插入引用" },
+      { command: "esc", purpose: "關閉" },
+    ]);
     this.ready = this.load();
   }
   private async load() {
@@ -254,12 +262,23 @@ export class CiteSearchModal extends SuggestModal<SearchHit> {
   }
   async getSuggestions(query: string): Promise<SearchHit[]> {
     await this.ready;
-    return search(this.docs, query);
+    this.query = query;
+    return search(this.docs, query, 30, this.exclude);
   }
   renderSuggestion(hit: SearchHit, el: HTMLElement) {
     el.addClass("ic-hit");
-    el.createDiv({ cls: "ic-hit-src", text: `${hit.path.replace(/\.md$/, "")}${hit.heading ? " › " + hit.heading : ""}（第 ${hit.line} 行）` });
-    el.createDiv({ cls: "ic-hit-text", text: hit.snippet });
+    const path = hit.path.replace(/\.md$/i, "");
+    const name = path.split("/").pop() ?? path;
+    const head = el.createDiv({ cls: "ic-hit-head" });
+    head.createSpan({ cls: "ic-hit-name", text: name });
+    if (hit.heading) head.createSpan({ cls: "ic-hit-heading", text: `› ${hit.heading}` });
+    const text = el.createDiv({ cls: "ic-hit-text" });
+    for (const part of highlightParts(hit.snippet, this.query)) {
+      if (part.hit) text.createEl("mark", { text: part.text });
+      else text.appendText(part.text);
+    }
+    const folder = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "根目錄";
+    el.createDiv({ cls: "ic-hit-src", text: `${folder}・第 ${hit.line} 行` });
   }
   onChooseSuggestion(hit: SearchHit) {
     const text = toCitation(hit);

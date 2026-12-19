@@ -1,5 +1,5 @@
 import { setHandFonts } from "./fonts.ts";
-import { Notice, Plugin, TFile, TFolder } from "obsidian";
+import { Modal, Notice, Plugin, TFile, TFolder } from "obsidian";
 import { buildAgentsDoc } from "./agents.ts";
 import { DEFAULT_SETTINGS } from "./defaults.ts";
 import { ObsidianVault } from "./obsidianPort.ts";
@@ -44,7 +44,7 @@ export default class InboxCompassPlugin extends Plugin {
     } });
     this.addCommand({ id: "open-review", name: "開啟待整理佇列", callback: () => this.openReview() });
     this.addCommand({ id: "undo", name: "復原上一次整理", callback: () => this.undoLast() });
-    this.addCommand({ id: "cite-search", name: "搜尋並插入引用", callback: () => new CiteSearchModal(this.app).open() });
+    this.addCommand({ id: "cite-search", name: "搜尋並插入引用", callback: () => this.show(new CiteSearchModal(this.app, [this.logFolder()])) });
     this.addCommand({ id: "export-agents", name: "產生 AI 規則檔（AGENTS.md）", callback: () => this.exportAgents() });
     this.addCommand({ id: "weekly-review", name: "產生本週整理回顧", callback: () => this.writeWeeklyReview() });
     this.addCommand({ id: "tour", name: "顯示新手導覽", callback: () => this.showTour() });
@@ -78,15 +78,26 @@ export default class InboxCompassPlugin extends Plugin {
   }
 
   showTour() {
-    new TourModal(this.app, this.settings.handwriting, () => {
+    this.show(new TourModal(this.app, this.settings.handwriting, () => {
       if (this.settings.seenTour) return;
       this.settings.seenTour = true;
       void this.saveSettings();
-    }).open();
+    }));
   }
 
   onunload() {
     for (const t of this.pending.values()) window.clearTimeout(t);
+    // 停用外掛時，把還開著的視窗一起關掉，不留在畫面上
+    for (const m of [...this.modals]) m.close();
+  }
+
+  private modals = new Set<Modal>();
+  /** 開視窗並記下來，關掉時自動移除 */
+  private show(m: Modal) {
+    this.modals.add(m);
+    const done = m.onClose.bind(m);
+    m.onClose = () => { this.modals.delete(m); done(); };
+    m.open();
   }
 
   async loadSettings() {
@@ -118,9 +129,9 @@ export default class InboxCompassPlugin extends Plugin {
   async openPreview() {
     try {
       const decisions = this.markDuplicates(await plan(this.vaultPort, this.settings));
-      new PreviewModal(this.app, decisions, () => {
+      this.show(new PreviewModal(this.app, decisions, () => {
         void this.runApply(decisions);
-      }, this.settings.handwriting).open();
+      }, this.settings.handwriting));
     } catch (e) {
       this.fail(e);
     }
@@ -132,6 +143,12 @@ export default class InboxCompassPlugin extends Plugin {
     } catch (e) {
       this.fail(e);
     }
+  }
+
+  /** 整理紀錄和週回顧所在的資料夾（搜尋引用時略過，免得紀錄洗版） */
+  logFolder(): string {
+    const f = this.settings.logFile.trim();
+    return f.includes("/") ? f.slice(0, f.lastIndexOf("/")) : "_compass";
   }
 
   private async runApply(decisions: Parameters<typeof apply>[2]) {

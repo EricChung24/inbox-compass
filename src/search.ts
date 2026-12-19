@@ -32,12 +32,48 @@ function stripFrontmatter(content: string): { body: string; offset: number } {
   return { body: content.slice(cut), offset };
 }
 
-export function search(docs: SearchDoc[], query: string, limit = 30): SearchHit[] {
+/** 段落太長時，截出第一個關鍵字附近的一段，前後用「…」表示還有 */
+function windowAround(text: string, terms: string[], max = 220): string {
+  if (text.length <= max) return text;
+  const lower = text.toLowerCase();
+  const found = terms.map((t) => lower.indexOf(t)).filter((i) => i >= 0);
+  const pos = found.length ? Math.min(...found) : 0;
+  const start = Math.max(0, Math.min(pos - 60, text.length - max));
+  const end = Math.min(text.length, start + max);
+  return (start > 0 ? "…" : "") + text.slice(start, end).trim() + (end < text.length ? "…" : "");
+}
+
+/** 把文字切成一段段，標出哪些是關鍵字（給畫面標亮用） */
+export function highlightParts(text: string, query: string): { text: string; hit: boolean }[] {
+  const terms = tokenize(query).sort((a, b) => b.length - a.length);
+  if (!terms.length || !text) return text ? [{ text, hit: false }] : [];
+  const lower = text.toLowerCase();
+  const out: { text: string; hit: boolean }[] = [];
+  let i = 0, plain = "";
+  while (i < text.length) {
+    const t = terms.find((term) => lower.startsWith(term, i));
+    if (t) {
+      if (plain) { out.push({ text: plain, hit: false }); plain = ""; }
+      out.push({ text: text.slice(i, i + t.length), hit: true });
+      i += t.length;
+    } else {
+      plain += text[i];
+      i++;
+    }
+  }
+  if (plain) out.push({ text: plain, hit: false });
+  return out;
+}
+
+/** exclude：不搜的資料夾（例如整理紀錄所在的 _compass），避免紀錄檔洗版 */
+export function search(docs: SearchDoc[], query: string, limit = 30, exclude: string[] = []): SearchHit[] {
   const terms = tokenize(query);
   if (terms.length === 0) return [];
   const hits: SearchHit[] = [];
+  const skip = exclude.map((f) => f.replace(/^\/+|\/+$/g, "")).filter(Boolean).map((f) => f + "/");
 
   for (const doc of docs) {
+    if (skip.some((f) => doc.path.startsWith(f))) continue;
     const { body, offset } = stripFrontmatter(doc.content);
     const lines = body.split("\n");
     const title = (doc.path.split("/").pop() ?? "").replace(/\.md$/i, "").toLowerCase();
@@ -59,7 +95,7 @@ export function search(docs: SearchDoc[], query: string, limit = 30): SearchHit[
           path: doc.path,
           heading,
           line: paraStart + 1 + offset,
-          snippet: text.length > 220 ? text.slice(0, 217) + "…" : text,
+          snippet: windowAround(text, terms),
           score: Math.round(score * 100) / 100,
         });
       }
