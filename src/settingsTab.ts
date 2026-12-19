@@ -83,6 +83,12 @@ export class CompassSettingTab extends PluginSettingTab {
         addItem: { name: "新增規則", action: () => { s.rules.push(emptyRule()); void this.plugin.saveSettings().then(() => this.update()); } },
       },
       {
+        type: "group", heading: "語意搜尋（本機）",
+        items: [
+          { name: this.plugin.settings.semanticSearch ? "語意搜尋：已打開" : "語意搜尋：關閉中", desc: "用意思找段落：搜「專注」也找得到寫著「深度工作」的段落。模型 multilingual-e5-small（MIT 授權）在你的裝置上跑，不連任何 AI 服務、不需要金鑰、不送出筆記內容。第一次要下載約 140 MB（模型來自 huggingface.co，執行檔來自 cdn.jsdelivr.net），下載前會先顯示大小、要你確認。", action: () => this.plugin.openSemantic() },
+        ],
+      },
+      {
         type: "group", heading: "外觀與說明",
         items: [
           { name: "蘋方字體", desc: "待整理側欄、預覽視窗和導覽使用蘋方字體。iPhone、iPad、Mac 直接用內建的蘋方；其他裝置會從 Google Fonts 下載長得很像的思源黑體。關掉就用 Obsidian 原本的字體，也不會連網。", control: { type: "toggle", key: "handwriting" } },
@@ -177,6 +183,10 @@ export class CompassSettingTab extends PluginSettingTab {
         this.display();
       }),
     );
+
+    new Setting(containerEl).setName("語意搜尋（本機）").setHeading();
+    new Setting(containerEl).setName(s.semanticSearch ? "語意搜尋：已打開" : "語意搜尋：關閉中").setDesc("用意思找段落：搜「專注」也找得到寫著「深度工作」的段落。模型 multilingual-e5-small（MIT 授權）在你的裝置上跑，不連任何 AI 服務、不需要金鑰、不送出筆記內容。第一次要下載約 140 MB（模型來自 huggingface.co，執行檔來自 cdn.jsdelivr.net），下載前會先顯示大小、要你確認。")
+      .addButton((b) => b.setButtonText("下載與設定…").onClick(() => this.plugin.openSemantic()));
 
     new Setting(containerEl).setName("外觀與說明").setHeading();
     new Setting(containerEl).setName("蘋方字體").setDesc("待整理側欄、預覽視窗和導覽使用蘋方字體。iPhone、iPad、Mac 直接用內建的蘋方；其他裝置會從 Google Fonts 下載長得很像的思源黑體。關掉就用 Obsidian 原本的字體，也不會連網。")

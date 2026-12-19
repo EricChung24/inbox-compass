@@ -62,6 +62,8 @@ export interface CompassSettings {
   seenTour: boolean;
   /** 打開 Obsidian 時，收件匣累積到幾則就提醒；0 = 不提醒 */
   remindAt: number;
+  /** 本機語意搜尋（模型下載好才會真的打開） */
+  semanticSearch: boolean;
 }
 
 /** 一次整理裡的一筆搬移，用來「復原」 */

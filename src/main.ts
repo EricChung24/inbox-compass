@@ -10,6 +10,8 @@ import type { CompassSettings, MoveRecord, RouteDecision } from "./types.ts";
 import { CiteSearchModal, PreviewModal, QuickCaptureModal, REVIEW_VIEW, ReviewView, reducedMotion } from "./views.ts";
 import { buildCapture } from "./capture.ts";
 import { TourModal } from "./tour.ts";
+import { SemanticEngine } from "./semantic/engine.ts";
+import { SemanticModal } from "./semantic/ui.ts";
 import { addEntries, dailyReport, findDuplicates, isoWeek, removeEntries, weeklyReview, type FiledEntry } from "./stats.ts";
 
 interface StoredData {
@@ -23,6 +25,7 @@ export default class InboxCompassPlugin extends Plugin {
   lastBatch: MoveRecord[] = [];
   history: FiledEntry[] = [];
   vaultPort!: ObsidianVault;
+  semantic!: SemanticEngine;
   private pending = new Map<string, number>();
 
   async onload() {
@@ -30,6 +33,11 @@ export default class InboxCompassPlugin extends Plugin {
     setBrandFonts(this.settings.handwriting);
     this.register(() => setBrandFonts(false));
     this.vaultPort = new ObsidianVault(this.app);
+    this.semantic = new SemanticEngine(this.app, {
+      dir: this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`,
+      exclude: () => [this.logFolder()],
+    });
+    this.register(() => this.semantic.destroy());
 
     this.registerView(REVIEW_VIEW, (leaf) => new ReviewView(leaf, this));
     this.addSettingTab(new CompassSettingTab(this.app, this));
@@ -46,7 +54,14 @@ export default class InboxCompassPlugin extends Plugin {
     } });
     this.addCommand({ id: "open-review", name: "開啟待整理佇列", callback: () => this.openReview() });
     this.addCommand({ id: "undo", name: "復原上一次整理", callback: () => this.undoLast() });
-    this.addCommand({ id: "cite-search", name: "搜尋並插入引用", callback: () => this.show(new CiteSearchModal(this.app, [this.logFolder()])) });
+    this.addCommand({ id: "cite-search", name: "搜尋並插入引用", callback: () => this.show(new CiteSearchModal(this.app, [this.logFolder()], this.semantic, () => this.openSemantic())) });
+    this.addCommand({ id: "semantic", name: "語意搜尋：下載模型、看索引進度", callback: () => this.openSemantic() });
+    this.addCommand({ id: "semantic-pause", name: "語意搜尋：暫停／繼續建立索引", checkCallback: (checking) => {
+      const st = this.semantic.state;
+      if (st !== "indexing" && st !== "paused") return false;
+      if (!checking) { if (this.semantic.isPaused) this.semantic.resume(); else this.semantic.pause(); new Notice(this.semantic.isPaused ? "已暫停建立語意索引" : "繼續建立語意索引"); }
+      return true;
+    } });
     this.addCommand({ id: "export-agents", name: "產生 AI 規則檔（AGENTS.md）", callback: () => this.exportAgents() });
     this.addCommand({ id: "weekly-review", name: "產生本週整理回顧", callback: () => this.writeWeeklyReview() });
     this.addCommand({ id: "tour", name: "顯示新手導覽", callback: () => this.showTour() });
@@ -65,6 +80,12 @@ export default class InboxCompassPlugin extends Plugin {
       else this.later(() => void this.remindIfFull(), 2500);
       this.registerEvent(this.app.vault.on("create", (f) => this.scheduleAuto(f)));
       this.registerEvent(this.app.vault.on("modify", (f) => this.scheduleAuto(f, true)));
+      // 語意索引：筆記新增、修改、刪除、改名時補算
+      this.registerEvent(this.app.vault.on("create", (f) => { if (this.settings.semanticSearch && f instanceof TFile) this.semantic.touch(f.path); }));
+      this.registerEvent(this.app.vault.on("modify", (f) => { if (this.settings.semanticSearch && f instanceof TFile) this.semantic.touch(f.path); }));
+      this.registerEvent(this.app.vault.on("delete", (f) => { if (this.settings.semanticSearch) this.semantic.forget(f.path); }));
+      this.registerEvent(this.app.vault.on("rename", (f, old) => { if (this.settings.semanticSearch) this.semantic.renamed(old, f.path); }));
+      if (this.settings.semanticSearch) this.later(() => void this.semantic.start(), 3000);
     });
   }
 
@@ -158,6 +179,16 @@ export default class InboxCompassPlugin extends Plugin {
   }
 
   /** 整理紀錄和週回顧所在的資料夾（搜尋引用時略過，免得紀錄洗版） */
+  openSemantic() {
+    this.show(new SemanticModal(this.app, this.semantic, () => this.settings.semanticSearch, (on) => this.setSemantic(on)));
+  }
+
+  async setSemantic(on: boolean) {
+    this.settings.semanticSearch = on;
+    await this.saveSettings();
+    if (on) await this.semantic.start(); else this.semantic.stop();
+  }
+
   logFolder(): string {
     const f = this.settings.logFile.trim();
     return f.includes("/") ? f.slice(0, f.lastIndexOf("/")) : "_compass";

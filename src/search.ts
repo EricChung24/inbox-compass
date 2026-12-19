@@ -123,3 +123,23 @@ export function toCitation(hit: SearchHit): string {
   const link = hit.path.replace(/\.md$/i, "") + (hit.heading ? `#${hit.heading}` : "");
   return `> ${hit.snippet}\n> — 來源：[[${link}]]（第 ${hit.line} 行）\n`;
 }
+
+/** 語意搜尋只知道「第幾行」，這裡把那一段的文字和所在標題找回來 */
+export function passageAt(content: string, line: number, max = 220): { heading: string | null; snippet: string } {
+  const lines = content.split("\n");
+  let heading: string | null = null;
+  for (let i = Math.min(line - 1, lines.length - 1); i >= 0; i--) {
+    const h = /^(#{1,6})\s+(.*)$/.exec(lines[i]);
+    if (h) { heading = h[2].trim(); break; }
+  }
+  const out: string[] = [];
+  for (let i = Math.max(0, line - 1); i < lines.length && out.join(" ").length < max; i++) {
+    const t = lines[i].trim();
+    if (!t) { if (out.length) break; continue; }
+    if (/^#{1,6}\s/.test(t)) { if (out.length) break; continue; }
+    out.push(t);
+  }
+  let snippet = out.join(" ").replace(/\s+/g, " ").trim();
+  if (snippet.length > max) snippet = snippet.slice(0, max).trim() + "…";
+  return { heading, snippet };
+}

@@ -771,6 +771,30 @@ summary::after{display:grid;place-items:center;width:28px;height:28px;flex:none;
   .gg-chart { left: 6px; right: 6px; bottom: 6px; padding: 14px 12px 10px; border-radius: 18px; }
   .gg-ch-sub { font-size: 12.5px; }
 }
+
+/* ══════ 語意搜尋示範 ══════ */
+#semantic .wrap{display:grid;gap:28px;align-items:start}
+@media(min-width:900px){#semantic .wrap{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px}}
+.sem-text h2{font-size:clamp(30px,5vw,44px);line-height:1.18;margin:0 0 16px}
+.sem-text p:last-child{color:var(--mute)}
+.sem-demo{--pp:#F5F5F7;background:var(--pp);color:#1D1D1F;border-radius:28px;padding:18px 16px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 2px 4px rgba(0,0,0,.2),0 48px 90px -44px rgba(0,0,0,.9)}
+.sem-bar{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:0 12px}
+.sem-bar input{flex:1;min-width:0;height:46px;border:0;outline:0;background:none;color:#1D1D1F;font:inherit;font-size:17px}
+.sem-mode{flex:none;font-size:12px;color:#86868B}
+.sem-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 2px}
+.sem-chips button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(0,0,0,.1);background:#fff;color:#1D1D1F;font:inherit;font-size:14px;cursor:pointer}
+.sem-chips button[aria-pressed=true]{background:#1D1D1F;color:#fff;border-color:#1D1D1F}
+.sem-list{list-style:none;margin:0;padding:0;border-top:1px solid rgba(0,0,0,.08)}
+.sem-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 6px;border-bottom:1px solid rgba(0,0,0,.08)}
+.sem-list .t{font-weight:700;display:flex;align-items:center;gap:8px;min-width:0}
+.sem-list .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sem-list .b{flex:none;font-style:normal;font-size:11px;font-weight:600;line-height:1;padding:4px 8px;border-radius:999px;color:#9A6410;background:rgba(226,162,58,.16)}
+.sem-list .go{grid-row:span 2;align-self:start;color:#86868B;font-size:15px}
+.sem-list p{grid-column:1;margin:0;color:#3a3a3e;font-size:14.5px;line-height:1.6}
+.sem-list mark{background:rgba(226,162,58,.3);color:inherit;border-radius:3px;padding:0 2px}
+.sem-list small{grid-column:1;color:#86868B;font-size:12.5px}
+.sem-list .empty{display:block;color:#86868B;padding:18px 6px}
+.sem-note{margin:12px 4px 0;font-size:12.5px;color:#86868B}
 </style>
 </head>
 <body>
@@ -963,6 +987,22 @@ summary::after{display:grid;place-items:center;width:28px;height:28px;flex:none;
  </div>
 </section>
 
+<section class="band" id="semantic">
+ <div class="wrap">
+  <div class="sem-text reveal">
+   <p class="wander-k">SEMANTIC SEARCH / 語意搜尋</p>
+   <h2>用意思找段落，<br>不只是比對字。</h2>
+   <p>帶引用搜尋多了「意思相近」：搜「專注」，寫著「深度工作」的段落也找得到。模型在你的裝置上跑，不連任何 AI 服務、不需要金鑰、不送出筆記內容。點右上角的箭頭，就跳到那一段。</p>
+  </div>
+  <div class="sem-demo reveal" style="--d:.1s">
+   <div class="sem-bar"><input id="sem-q" type="search" autocomplete="off" value="專注" aria-label="試著搜尋"><span class="sem-mode">關鍵字＋意思相近</span></div>
+   <div class="sem-chips" role="group" aria-label="範例搜尋"><button data-q="專注">專注</button><button data-q="出去玩">出去玩</button><button data-q="開會結論">開會結論</button><button data-q="寫作">寫作</button></div>
+   <ol class="sem-list" id="sem-list" aria-live="polite"></ol>
+   <p class="sem-note">示範用的是固定的範例筆記。實際的外掛會在你的裝置上，用模型算出意思相近的段落。</p>
+  </div>
+ </div>
+</section>
+
 <section class="band" id="install">
  <div class="wrap split">
   <div class="reveal">
@@ -1138,7 +1178,7 @@ $("feat").innerHTML = [
  ["受保護資料夾","像 Core 這種重要的地方，自動分類不會直接搬進去，一定先問你。"],
  ["一鍵復原","搬錯了？「復原上一次整理」把整批筆記搬回收件匣。"],
  ["連結不會斷","搬檔用 Obsidian 內建的改名功能，其他筆記指向它的連結會跟著更新。"],
- ["帶引用搜尋","搜尋筆記段落，選一筆就插入引用，附 [[筆記#標題]] 來源和行號。"],
+ ["帶引用搜尋＋語意搜尋","搜尋筆記段落，選一筆就插入引用，附 [[筆記#標題]] 來源和行號。打開語意搜尋，意思相近的段落也找得到。"],
  ["快速記一則","按鉛筆圖示，打幾個字就存進收件匣。手機上隨手記最方便，整理交給羅盤。"],
  ["左滑接受、全部接受","手機上把待整理的卡片往左滑就接受建議；建議都對的話，一個按鈕全部放好。"],
  ["給 AI 的規則檔","一鍵產生 AGENTS.md，Claude Code 或 Codex 會照你的分類規則做事、附上來源回答。"]
@@ -1387,6 +1427,43 @@ $("g-steps").innerHTML = [
     pick.textContent = idle;
     C.show(b.dataset.k);
   }));
+})();
+</script>
+<script>
+(() => {
+  // 語意搜尋示範：固定的範例筆記；「意思相近」用預先寫好的主題對照（真正的外掛是用模型算）
+  const list = document.getElementById('sem-list'), q = document.getElementById('sem-q');
+  if (!list || !q) return;
+  const notes = [
+    ['深度工作', 'Resources/閱讀', '把一段完整的時間留給最難的工作，關掉通知，讓自己進入心流。', 'focus'],
+    ['番茄工作法', 'Ideas', '每 25 分鐘休息 5 分鐘，用番茄鐘幫自己維持效率。', 'focus'],
+    ['隨手記', 'Inbox', '今天想好好專注在一件事情上，不要一直滑手機。', 'focus'],
+    ['京都行程', 'Travel', '第一天走哲學之道，晚上吃湯豆腐。記得打包雨傘。', 'trip'],
+    ['花蓮步道', 'Travel', '砂卡礑步道很好走，美食推薦炸彈蔥油餅。', 'trip'],
+    ['週會 12-16', 'Areas/會議', '議程：上線時間。決議：下週三上線，測試交給小林。', 'meet'],
+    ['客戶訪談 B', 'Areas/會議', '客戶最在意報表匯出，下次帶原型給他看。', 'meet'],
+    ['寫作的技藝', 'Resources/閱讀', '先寫爛的初稿，再一句一句改，刪掉一半通常會更好。', 'write'],
+    ['週記 12 月', 'Journal', '這週寫了三篇文章，覺得慢慢找回手感。', 'write'],
+  ];
+  const topics = { focus: /專注|專心|分心|效率|心流|focus/i, trip: /旅|玩|出門|行程|景點|度假|trip/i, meet: /會|結論|決議|討論|meeting/i, write: /寫|文章|稿|writing/i };
+  const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const mark = (t, terms) => { let h = esc(t); for (const w of terms) if (w) h = h.split(esc(w)).join('<mark>' + esc(w) + '</mark>'); return h; };
+  const run = () => {
+    const query = q.value.trim();
+    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const want = Object.keys(topics).filter((k) => topics[k].test(query));
+    const kw = [], sem = [];
+    for (const n of notes) {
+      const hit = terms.length && terms.some((w) => (n[0] + n[2]).toLowerCase().includes(w));
+      if (hit) kw.push(n); else if (want.includes(n[3])) sem.push(n);
+    }
+    const rows = [...kw.map((n) => [n, false]), ...sem.map((n) => [n, true])];
+    list.innerHTML = rows.length ? rows.map(([n, s]) => `<li><div class="t"><span>${esc(n[0])}</span>${s ? '<em class="b">意思相近</em>' : ''}</div><span class="go" aria-hidden="true">↗</span><p>${mark(n[2], terms)}</p><small>${esc(n[1])}</small></li>`).join('') : '<li class="empty">找不到符合的段落，換個說法試試。</li>';
+    document.querySelectorAll('.sem-chips button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.q === query)));
+  };
+  q.addEventListener('input', run);
+  document.querySelectorAll('.sem-chips button').forEach((b) => b.addEventListener('click', () => { q.value = b.dataset.q; run(); }));
+  run();
 })();
 </script>
 </body>

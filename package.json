@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-    "test": "node --test --experimental-strip-types --no-warnings tests/router.test.ts tests/organizer.test.ts tests/search_agents.test.ts tests/stats.test.ts"
+    "test": "node --test --experimental-strip-types --no-warnings tests/router.test.ts tests/organizer.test.ts tests/search_agents.test.ts tests/stats.test.ts tests/semantic.test.ts"
   },
   "keywords": [
     "obsidian",
@@ -28,5 +28,9 @@
     "typescript": "5.9.3",
     "typescript-eslint": "^8.76.0",
     "yaml": "^2.8.0"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
+    "onnxruntime-web": "1.22.0-dev.20250409-89f8206ba4"
   }
 }

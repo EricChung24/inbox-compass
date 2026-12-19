@@ -1,9 +1,13 @@
 // 介面：待整理佇列側邊欄、預覽視窗、資料夾選擇器、帶引用搜尋。
-import { App, FuzzySuggestModal, ItemView, MarkdownView, Modal, Notice, SuggestModal, TFile, TFolder, WorkspaceLeaf } from "obsidian";
+import { App, FuzzySuggestModal, ItemView, MarkdownView, Modal, Notice, Platform, SuggestModal, TFile, TFolder, WorkspaceLeaf, setIcon } from "obsidian";
 import type InboxCompassPlugin from "./main.ts";
 import { ROUTE_FIELDS } from "./organizer.ts";
 import { isInFolder } from "./router.ts";
-import { highlightParts, search, toCitation, type SearchDoc, type SearchHit } from "./search.ts";
+import { highlightParts, passageAt, search, toCitation, type SearchDoc, type SearchHit } from "./search.ts";
+import type { SemanticEngine } from "./semantic/engine.ts";
+import type { SemanticHit } from "./semantic/vindex.ts";
+import { fuse } from "./semantic/hybrid.ts";
+import { stateText } from "./semantic/ui.ts";
 import { confidenceLevel, previewOrder, reasonTag } from "./tags.ts";
 import type { RouteDecision } from "./types.ts";
 
@@ -351,39 +355,92 @@ export class PreviewModal extends Modal {
   }
 }
 
-/** 帶引用搜尋：選一筆結果，就把引用插進目前的筆記 */
-export class CiteSearchModal extends SuggestModal<SearchHit> {
+/** 帶引用搜尋：選一筆結果，就把引用插進目前的筆記。語意搜尋打開時，意思相近的段落也會出現 */
+type CiteHit = SearchHit & { kind: "keyword" | "semantic" | "both" };
+
+export class CiteSearchModal extends SuggestModal<CiteHit> {
   docs: SearchDoc[] = [];
   ready: Promise<void>;
   private query = "";
-  constructor(app: App, private exclude: string[] = []) {
+  private statusEl: HTMLElement;
+  private offEngine: (() => void) | null = null;
+  constructor(app: App, private exclude: string[] = [], private engine: SemanticEngine | null = null, private openSettings: (() => void) | null = null) {
     super(app);
     this.modalEl.addClass("ic-cite");
-    this.setPlaceholder("輸入關鍵字，用空白分開多個詞");
-    this.emptyStateText = "找不到符合的段落，換個關鍵字試試";
+    this.setPlaceholder("輸入關鍵字，或直接寫你想找的意思");
+    this.emptyStateText = "找不到符合的段落，換個說法試試";
     this.setInstructions([
       { command: "↑↓", purpose: "選段落" },
       { command: "↵", purpose: "插入引用" },
+      { command: Platform.isMacOS ? "⌘↵" : "Ctrl+↵", purpose: "跳到那一段" },
       { command: "esc", purpose: "關閉" },
     ]);
+    this.statusEl = createDiv({ cls: "ic-cite-status" });
+    this.modalEl.insertBefore(this.statusEl, this.resultContainerEl);
+    this.scope.register(["Mod"], "Enter", (e) => {
+      e.preventDefault();
+      const chooser = (this as unknown as { chooser?: { values?: CiteHit[]; selectedItem?: number } }).chooser;
+      const hit = chooser?.values?.[chooser.selectedItem ?? 0];
+      if (hit) { this.close(); void this.jump(hit); }
+      return false;
+    });
     this.ready = this.load();
+  }
+  onOpen() {
+    void super.onOpen();
+    this.offEngine = this.engine?.onChange(() => this.renderStatus()) ?? null;
+    this.renderStatus();
+  }
+  onClose() { this.offEngine?.(); super.onClose(); }
+  private renderStatus() {
+    const e = this.engine, el = this.statusEl;
+    el.empty();
+    if (!e || e.state === "off" || e.state === "missing") {
+      el.createSpan({ text: "只用關鍵字搜尋。" });
+      if (this.openSettings) {
+        const a = el.createEl("a", { text: "打開語意搜尋", href: "#" });
+        a.onclick = (ev) => { ev.preventDefault(); this.close(); this.openSettings?.(); };
+      }
+      el.createSpan({ text: "，意思相近的段落也找得到。" });
+      return;
+    }
+    el.setText(e.state === "ready" ? "關鍵字＋意思相近" : stateText(e));
+    el.toggleClass("is-busy", e.state === "indexing" || e.state === "loading");
   }
   private async load() {
     const files = this.app.vault.getMarkdownFiles();
     this.docs = await Promise.all(files.map(async (f: TFile) => ({ path: f.path, content: await this.app.vault.cachedRead(f) })));
   }
-  async getSuggestions(query: string): Promise<SearchHit[]> {
+  async getSuggestions(query: string): Promise<CiteHit[]> {
     await this.ready;
     this.query = query;
-    return search(this.docs, query, 30, this.exclude);
+    const kw = search(this.docs, query, 40, this.exclude);
+    if (!this.engine?.isReady || query.trim().length < 2) return kw.slice(0, 30).map((h) => ({ ...h, kind: "keyword" as const }));
+    let sem: SemanticHit[] = [];
+    try { sem = await this.engine.search(query, 20, this.exclude); } catch { sem = []; }
+    if (query !== this.query) return [];
+    const byPath = new Map(this.docs.map((d) => [d.path, d]));
+    return fuse(kw, sem, 30).flatMap((f): CiteHit[] => {
+      if (f.keyword) return [{ ...f.keyword, kind: f.semantic ? "both" : "keyword" }];
+      const doc = byPath.get(f.path);
+      if (!doc) return [];
+      const at = passageAt(doc.content, f.line);
+      if (!at.snippet) return [];
+      return [{ path: f.path, heading: at.heading, line: f.line, snippet: at.snippet, score: f.semantic?.score ?? 0, kind: "semantic" }];
+    });
   }
-  renderSuggestion(hit: SearchHit, el: HTMLElement) {
+  renderSuggestion(hit: CiteHit, el: HTMLElement) {
     el.addClass("ic-hit");
     const path = hit.path.replace(/\.md$/i, "");
     const name = path.split("/").pop() ?? path;
     const head = el.createDiv({ cls: "ic-hit-head" });
     head.createSpan({ cls: "ic-hit-name", text: name });
     if (hit.heading) head.createSpan({ cls: "ic-hit-heading", text: `› ${hit.heading}` });
+    if (hit.kind === "semantic") head.createSpan({ cls: "ic-hit-sem", text: "意思相近" });
+    const jump = head.createEl("button", { cls: "ic-hit-jump clickable-icon", attr: { "aria-label": "跳到這一段" } });
+    setIcon(jump, "arrow-up-right");
+    jump.onclick = (e) => { e.stopPropagation(); e.preventDefault(); this.close(); void this.jump(hit); };
+    jump.onpointerdown = (e) => e.stopPropagation();
     const text = el.createDiv({ cls: "ic-hit-text" });
     for (const part of highlightParts(hit.snippet, this.query)) {
       if (part.hit) text.createEl("mark", { text: part.text });
@@ -392,7 +449,13 @@ export class CiteSearchModal extends SuggestModal<SearchHit> {
     const folder = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "根目錄";
     el.createDiv({ cls: "ic-hit-src", text: `${folder}・第 ${hit.line} 行` });
   }
-  onChooseSuggestion(hit: SearchHit) {
+  /** 打開筆記，捲到那一段 */
+  private async jump(hit: SearchHit) {
+    const f = this.app.vault.getAbstractFileByPath(hit.path);
+    if (!(f instanceof TFile)) return;
+    await this.app.workspace.getLeaf(false).openFile(f, { eState: { line: hit.line - 1 } });
+  }
+  onChooseSuggestion(hit: CiteHit) {
     const text = toCitation(hit);
     const view = this.app.workspace.getActiveViewOfType(MarkdownView);
     if (view) {

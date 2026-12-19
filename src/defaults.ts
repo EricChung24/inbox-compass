@@ -33,4 +33,5 @@ export const DEFAULT_SETTINGS: CompassSettings = {
   handwriting: true,
   seenTour: false,
   remindAt: 10,
+  semanticSearch: false,
 };
