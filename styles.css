@@ -288,3 +288,19 @@
 @media (prefers-reduced-motion: reduce) {
   .ic-capture-modal *, .inbox-compass-review .ic-bulk, .inbox-compass-review .ic-bulk * { animation: none !important; transition: none !important; }
 }
+
+/* ── page-369 藍曬星圖：品牌小細節（顏色跟著 Obsidian 主題，只加點綴） ── */
+body { --ic-brass: #E2A23A; --ic-brass-ink: #9A6410; }
+body.theme-dark { --ic-brass-ink: #F1C46F; }
+.inbox-compass-review .ic-report {
+  border-style: dashed;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--text-faint) 45%, transparent) 1px, transparent 1.4px);
+  background-size: 14px 14px; background-position: 7px 7px;
+}
+.ic-report .ic-num { color: var(--ic-brass-ink); }
+.inbox-compass-review .ic-bulk { box-shadow: inset 3px 0 0 var(--ic-brass); border: 1px dashed var(--background-modifier-border); }
+.ic-capture h3::before, .inbox-compass-review .ic-head h4::before, .inbox-compass-preview > h3::before {
+  content: ""; display: inline-block; width: .42em; height: .42em; margin-right: .4em; vertical-align: .12em;
+  border-radius: 50%; background: var(--ic-brass); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ic-brass) 22%, transparent);
+}
+.inbox-compass-review .ic-count { color: var(--ic-brass-ink); }
