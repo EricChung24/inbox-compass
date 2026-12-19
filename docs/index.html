@@ -623,6 +623,38 @@ footer nav a{padding:10px 12px;border-radius:999px;background:var(--soft);border
 /* 問答的 + 號：和問題文字垂直置中 */
 summary{align-items:center}
 summary::after{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;border:1px solid var(--edge);background:var(--soft);font-size:18px;font-weight:500}
+
+/* ══════ 整理前、整理後（重新設計：一張卡一行，兩個畫面疊在同一格）══════ */
+.sd{margin-top:18px}
+.sd-seg{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);box-shadow:var(--hi);margin-bottom:16px}
+.sd-seg button{position:relative;z-index:1;min-width:104px;height:40px;padding:0 18px;border:0;border-radius:999px;background:none;color:var(--mute);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:color .3s var(--e-out)}
+.sd-seg button[aria-selected=true]{color:#0A1430}
+.sd-pill{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:linear-gradient(180deg,#F4C470,#E2A23A);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 18px -8px rgba(232,169,63,.8);transition:transform .45s var(--e-spring)}
+.sd[data-v=after] .sd-pill{transform:translateX(100%)}
+.sd-stage{display:grid}
+.sd-panel{grid-area:1/1;display:grid;gap:12px;align-content:start;transition:opacity .35s var(--e-out),visibility 0s linear 0s}
+.sd-panel[aria-hidden=true]{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s var(--e-out),visibility 0s linear .25s}
+.sd-after{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sd-group{padding:14px;border-radius:var(--r-md);background:var(--glass);border:1px solid var(--edge);box-shadow:var(--hi),var(--drop)}
+.sd-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 2px 10px}
+.sd-head b{font-size:16px}
+.sd-head span{font-size:13px;color:var(--mute)}
+.sd-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sd-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid var(--line);font-size:14px;
+ opacity:0;transform:translateY(8px);transition:opacity .4s var(--e-out),transform .5s var(--e-out);transition-delay:calc(var(--i,0) * 45ms)}
+.sd-panel.on .sd-list li{opacity:1;transform:none}
+.sd-list li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sd-list li em{flex:none;font-style:normal;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mute);padding:2px 8px;border-radius:999px;background:var(--soft)}
+.sd-before .sd-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sd-after .sd-list li em{color:var(--brassink)}
+.sd-group.warn{border-style:dashed;border-color:color-mix(in srgb,var(--brass) 55%,transparent)}
+.sd-group.warn .sd-head b{color:var(--brassink)}
+.sd-group.warn li{border-style:dashed;border-color:color-mix(in srgb,var(--brass) 40%,transparent)}
+.sd.js .sd-stage{display:block;position:relative;transition:height .45s var(--e-out)}
+.sd.js .sd-panel{position:absolute;top:0;left:0;right:0}
+@media(prefers-reduced-motion:reduce){.sd.js .sd-stage{transition:none}}
+@media(max-width:700px){.sd-after,.sd-before .sd-list{grid-template-columns:minmax(0,1fr)}.sd-seg{display:grid;width:100%}.sd-seg button{min-width:0}}
+@media(prefers-reduced-motion:reduce){.sd-pill,.sd-panel,.sd-list li{transition:none!important}}
 </style>
 </head>
 <body>
@@ -670,19 +702,25 @@ summary::after{display:grid;place-items:center;width:28px;height:28px;flex:none;
   <div class="hlgrid"><div class="hlc g reveal" style="--d:0s"><div class="ico i-time" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><small>星系關聯圖</small><h3>時間回放</h3><p>按一下，星空清空後照建立先後一顆顆亮起，看筆記庫怎麼長出星系。</p></div><div class="hlc g reveal" style="--d:0.06s"><div class="ico i-glow" aria-hidden="true"><i></i><i></i><i></i><i></i></div><small>星系關聯圖</small><h3>最近修改會發光</h3><p>這週改過的筆記，星球外圍有暖色光暈在呼吸，一眼看出你最近在忙什麼。</p></div><div class="hlc g reveal" style="--d:0.12s"><div class="ico i-comet" aria-hidden="true"><i></i><i></i><i></i></div><small>星系關聯圖</small><h3>流浪彗星</h3><p>還沒有任何連結的筆記，變成拖著尾巴的彗星，提醒你幫它找朋友。</p></div><div class="hlc g reveal" style="--d:0.18s"><div class="ico i-shot" aria-hidden="true"><i></i><i></i><i></i><i></i></div><small>星系關聯圖</small><h3>存成圖片</h3><p>相機按鈕把眼前的星空存成 PNG，附上日期，拿去當桌布或分享都好。</p></div><div class="hlc c reveal" style="--d:0.24s"><div class="ico i-bars" aria-hidden="true"><i></i><i></i><i></i></div><small>收件匣羅盤</small><h3>每日整理小報</h3><p>今天歸檔幾則、這 7 天幾則、哪個資料夾最活躍，數字會跳出來。</p></div><div class="hlc c reveal" style="--d:0.3s"><div class="ico i-flame" aria-hidden="true"><i></i><i></i></div><small>收件匣羅盤</small><h3>連續整理天數</h3><p>連續兩天以上有整理，數字旁會冒出小火焰，讓整理變成習慣。</p></div><div class="hlc c reveal" style="--d:0.36s"><div class="ico i-dup" aria-hidden="true"><i></i><i></i><i>!</i></div><small>收件匣羅盤</small><h3>重複筆記提示</h3><p>收件匣裡和別處同名的筆記，就算分數夠高也先停下來問你。</p></div><div class="hlc c reveal" style="--d:0.42s"><div class="ico i-week" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><small>收件匣羅盤</small><h3>一鍵週回顧</h3><p>把這 7 天的整理寫成一篇筆記：數字、最活躍資料夾、清單和下週待辦。</p></div></div>
   <div class="ba reveal">
    <h3>整理前、整理後</h3>
-   <p>拖曳中間的把手，看收件匣羅盤按一下會發生什麼事。</p>
-   <div class="bawrap" id="ba">
-    <div class="balayer bbefore"><span class="balabel">整理前</span><div class="mess"><span style="left:8%;top:66%;transform:rotate(-4deg)">週會 12-16</span><span style="left:46%;top:54%;transform:rotate(3deg)">原子習慣 讀書筆記</span><span style="left:22%;top:30%;transform:rotate(2deg)">新官網改版 想法</span><span style="left:62%;top:34%;transform:rotate(-3deg)">客戶訪談 B</span><span style="left:74%;top:72%;transform:rotate(5deg)">打包清單</span><span style="left:30%;top:80%;transform:rotate(-2deg)">2026-12-17</span><span style="left:54%;top:82%;transform:rotate(4deg)">一對一 阿哲</span><span style="left:10%;top:42%;transform:rotate(3deg)">語音轉筆記</span><span style="left:70%;top:50%;transform:rotate(-5deg)">週會 12-16 (1)</span><span style="left:40%;top:70%;transform:rotate(-1deg)">寫作的技藝</span></div></div>
-    <div class="balayer bafter"><span class="balabel">整理後</span>
-     <div class="cols">
-      <div><b>Areas/會議</b><span>週會 12-16</span><span>客戶訪談 B</span><span>一對一 阿哲</span></div>
-      <div><b>Resources/閱讀</b><span>原子習慣 讀書筆記</span><span>寫作的技藝</span></div>
-      <div><b>Ideas・Journal</b><span>新官網改版 想法</span><span>語音轉筆記</span><span>2026-12-17</span></div>
-      <div><b>待整理</b><span class="r">打包清單（信心 0.50）</span><span class="r">週會 12-16 (1)（可能重複）</span></div>
+   <p>按「整理後」，看收件匣羅盤按一下會發生什麼事：有把握的歸到資料夾，沒把握的留給你確認。</p>
+   <div class="sd" id="sd" data-v="before">
+    <div class="sd-seg" role="tablist" aria-label="整理前、整理後">
+     <i class="sd-pill" aria-hidden="true"></i>
+     <button type="button" role="tab" aria-selected="true" data-v="before">整理前</button>
+     <button type="button" role="tab" aria-selected="false" data-v="after" tabindex="-1">整理後</button>
+    </div>
+    <div class="sd-stage">
+     <div class="sd-panel sd-before on" data-v="before" role="tabpanel" aria-label="整理前">
+      <div class="sd-group"><div class="sd-head"><b>收件匣</b><span>10 則，還沒分類</span></div>
+       <ul class="sd-list"><li><span>週會 12-16</span><em>未分類</em></li><li><span>原子習慣 讀書筆記</span><em>未分類</em></li><li><span>新官網改版 想法</span><em>未分類</em></li><li><span>客戶訪談 B</span><em>未分類</em></li><li><span>打包清單</span><em>未分類</em></li><li><span>2026-12-17</span><em>未分類</em></li><li><span>一對一 阿哲</span><em>未分類</em></li><li><span>語音轉筆記</span><em>未分類</em></li><li><span>週會 12-16 (1)</span><em>未分類</em></li><li><span>寫作的技藝</span><em>未分類</em></li></ul></div>
+     </div>
+     <div class="sd-panel sd-after" data-v="after" role="tabpanel" aria-label="整理後" aria-hidden="true">
+      <div class="sd-group"><div class="sd-head"><b>Areas/會議</b><span>3 則</span></div><ul class="sd-list"><li><span>週會 12-16</span><em>0.97</em></li><li><span>客戶訪談 B</span><em>0.93</em></li><li><span>一對一 阿哲</span><em>0.93</em></li></ul></div>
+      <div class="sd-group"><div class="sd-head"><b>Resources/閱讀</b><span>2 則</span></div><ul class="sd-list"><li><span>原子習慣 讀書筆記</span><em>0.93</em></li><li><span>寫作的技藝</span><em>0.90</em></li></ul></div>
+      <div class="sd-group"><div class="sd-head"><b>Ideas・Journal</b><span>3 則</span></div><ul class="sd-list"><li><span>新官網改版 想法</span><em>0.93</em></li><li><span>語音轉筆記</span><em>0.93</em></li><li><span>2026-12-17</span><em>0.90</em></li></ul></div>
+      <div class="sd-group warn"><div class="sd-head"><b>待整理</b><span>2 則</span></div><ul class="sd-list"><li><span>打包清單</span><em>信心 0.50</em></li><li><span>週會 12-16 (1)</span><em>可能重複</em></li></ul></div>
      </div>
     </div>
-    <div class="bahandle" aria-hidden="true"></div>
-    <input type="range" min="0" max="100" value="50" aria-label="整理前後對照，左右拖曳">
    </div>
   </div>
  </div>
@@ -1161,19 +1199,31 @@ $("g-steps").innerHTML = [
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script>
 (() => {
-  const ba = document.getElementById('ba'); if (!ba) return;
-  const inp = ba.querySelector('input');
-  const set = v => ba.style.setProperty('--x', v + '%');
-  inp.addEventListener('input', () => { set(inp.value); ba.dataset.touched = '1'; });
-  // 第一次出現時，把手自己左右晃一下，提示可以拖
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  new IntersectionObserver(([e], o) => {
-    if (!e.isIntersecting) return; o.disconnect(); if (RM) return;
-    const t0 = performance.now();
-    const go = () => { if (ba.dataset.touched) return; const p = Math.min(1, (performance.now() - t0) / 2200); const v = 50 + Math.sin(p * Math.PI * 2) * 28 * (1 - p); set(v); inp.value = v; if (p < 1) requestAnimationFrame(go); };
-    requestAnimationFrame(go);
-  }, { threshold: .5 }).observe(ba);
-})();
+  // 整理前、整理後：兩個畫面疊在同一格，只換顯示哪一個，卡片永遠在正常排版裡，不會重疊
+  const sd = document.getElementById('sd'); if (!sd) return;
+  const tabs = [...sd.querySelectorAll('[role=tab]')], panels = [...sd.querySelectorAll('.sd-panel')];
+  panels.forEach(p => p.querySelectorAll('li').forEach((li, i) => li.style.setProperty('--i', i)));
+  // 外框高度跟著目前的畫面走（平順地變高、變矮），下面的內容不會被蓋住
+  const stage = sd.querySelector('.sd-stage');
+  const fit = () => { const p = panels.find(x => x.classList.contains('on')); if (p) stage.style.height = p.offsetHeight + 'px'; };
+  sd.classList.add('js'); fit();
+  addEventListener('resize', fit); if (document.fonts) document.fonts.ready.then(fit);
+  const show = (v, focus) => {
+    sd.dataset.v = v;
+    tabs.forEach(t => { const on = t.dataset.v === v; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+    panels.forEach(p => { const on = p.dataset.v === v; p.classList.toggle('on', on); p.setAttribute('aria-hidden', String(!on)); });
+    if (sd.classList.contains('js')) fit();
+  };
+  tabs.forEach(t => t.addEventListener('click', () => { sd.dataset.touched = '1'; show(t.dataset.v); }));
+  sd.querySelector('[role=tablist]').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    sd.dataset.touched = '1'; show(sd.dataset.v === 'before' ? 'after' : 'before', true); e.preventDefault();
+  });
+  // 第一次捲到這裡時，自己示範一次「整理」
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); setTimeout(() => { if (!sd.dataset.touched) show('after'); }, 1400); }, { threshold: .4 }).observe(sd);
+  }
+})()
 </script>
 <script>
 (() => {
