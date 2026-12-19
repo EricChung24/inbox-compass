@@ -657,6 +657,36 @@ summary::after{display:grid;place-items:center;width:28px;height:28px;flex:none;
  .bv-arrow{flex-direction:column;align-self:center;gap:8px}.bv-arrow i{width:1px;height:36px;flex:none;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--brass) 70%,transparent))}
  .bv-arrow i:last-child{transform:scaleY(-1)}.bv-arrow span{writing-mode:horizontal-tb}.bv-arrow span::after{content:"→"}}
 @media(prefers-reduced-motion:reduce){.rv .ba.in .bv-chips span{animation:none}}
+
+/* ══════ 流浪筆記：紙感卡片浮在夜空上 ══════
+   大量留白、標題斷成短句、小號英文大寫標籤、01／02 編號、細線分隔；點一下有柔和的漣漪。 */
+.wander{display:grid;gap:28px;margin-top:72px;align-items:center}
+.wander-k{font-size:11px;font-weight:500;letter-spacing:.2em;color:var(--mute);margin:0 0 16px}
+.wander-text h2{font-size:clamp(30px,5vw,44px);line-height:1.18;letter-spacing:-.01em;margin:0 0 16px}
+.wander-text p:last-child{color:var(--mute);max-width:26em}
+.wander-card{--pp:#F5F5F7;--pp-ink:#1D1D1F;--pp-mute:#6E6E73;--pp-faint:#86868B;--pp-line:rgba(0,0,0,.08);
+ background:var(--pp);color:var(--pp-ink);border-radius:28px;padding:22px 18px 12px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 2px 4px rgba(0,0,0,.2),0 48px 90px -44px rgba(0,0,0,.9)}
+.wander-head,.wander-foot{display:flex;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.16em;color:var(--pp-faint);padding:0 6px}
+.wander-head{margin-bottom:12px}
+.wander-foot{letter-spacing:.04em;font-size:12px;padding-top:12px}
+.wander-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--pp-line)}
+.wander-list li{position:relative;overflow:hidden;display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:60px;padding:10px 8px;border-bottom:1px solid var(--pp-line);cursor:pointer;outline:none;
+ transition:background-color .25s linear,border-radius .25s linear,transform .45s var(--e-spring)}
+.wander-list li b{font:500 12px/1 ui-monospace,"SF Mono",Menlo,monospace;color:var(--pp-faint);font-variant-numeric:tabular-nums}
+.wander-list li strong{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wander-list li small{display:block;font-size:12.5px;color:var(--pp-faint);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wander-list li i{font-style:normal;font-size:12px;font-weight:700;color:#9A6410;opacity:0;transform:translateX(-4px);transition:opacity .2s linear,transform .35s var(--e-out)}
+.wander-list li i::after{content:" →"}
+.wander-list li.on,.wander-list li:focus-visible{background:rgba(226,162,58,.12);border-radius:14px;border-bottom-color:transparent}
+.wander-list li.on i,.wander-list li:focus-visible i{opacity:1;transform:none}
+.wander-list li:active{transform:scale(.985);transition-duration:.08s}
+@media(hover:hover){.wander-list li:hover{background:rgba(0,0,0,.035);border-radius:14px}.wander-list li:hover i{opacity:1;transform:none}}
+.wander-list .rip{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:rgba(226,162,58,.35);pointer-events:none;animation:rip .6s var(--e-out) forwards}
+@keyframes rip{to{transform:scale(40);opacity:0}}
+.rv .wander-card.in .wander-list li{animation:sdli .5s var(--e-out) both;animation-delay:calc(var(--i,0) * 60ms + .25s)}
+@media(min-width:820px){.wander{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px}}
+@media(prefers-reduced-motion:reduce){.wander-list li,.wander-list li i,.rv .wander-card.in .wander-list li{transition:none;animation:none}.wander-list .rip{display:none}}
 </style>
 </head>
 <body>
@@ -756,6 +786,18 @@ summary::after{display:grid;place-items:center;width:28px;height:28px;flex:none;
    </div>
   </div>
   <div class="gfeat" id="g-feat"></div>
+  <div class="wander">
+   <div class="wander-text reveal">
+    <p class="wander-k">WANDERING NOTES / 流浪筆記</p>
+    <h2>這些筆記，<br>還沒有連上<br>任何地方。</h2>
+    <p>沒有任何連結的筆記，在星空裡是拖著尾巴的彗星。打開「流浪筆記」，一則一則看，點一下就飛過去，幫它找一個朋友。</p>
+   </div>
+   <div class="wander-card reveal" style="--d:.1s">
+    <div class="wander-head"><span>WANDERING NOTES</span><span>共 5 則</span></div>
+    <ol class="wander-list"><li tabindex="0" style="--i:0"><b>01</b><div><strong>語音轉筆記</strong><small>Ideas · 2 天前改過</small></div><i>飛過去</i></li><li tabindex="0" style="--i:1"><b>02</b><div><strong>打包清單</strong><small>Inbox · 5 天前改過</small></div><i>飛過去</i></li><li tabindex="0" style="--i:2"><b>03</b><div><strong>寫作的技藝</strong><small>Resources/閱讀 · 3 週前改過</small></div><i>飛過去</i></li><li tabindex="0" style="--i:3"><b>04</b><div><strong>客戶訪談 B</strong><small>Areas/會議 · 1 個月前改過</small></div><i>飛過去</i></li><li tabindex="0" style="--i:4"><b>05</b><div><strong>新官網改版 想法</strong><small>Ideas · 2 個月前改過</small></div><i>飛過去</i></li></ol>
+    <div class="wander-foot"><span>↑↓ 選擇</span><span>Enter 飛過去</span></div>
+   </div>
+  </div>
   <div class="split" id="galaxy-install" style="margin-top:56px">
    <div class="reveal"><h2>安裝星系關聯圖</h2><p>和收件匣羅盤一樣，放進外掛資料夾就好。</p></div>
    <ol class="steps reveal" id="g-steps"></ol>
@@ -1182,7 +1224,7 @@ $("g-feat").innerHTML = [
  ["最近修改會發光","這週改過的筆記有暖色光暈在呼吸。沒有連結的筆記變成拖著尾巴的流浪彗星。"],
  ["存成圖片","相機按鈕把目前的星空存成 PNG，右下角附上日期，放進筆記庫的「星系截圖」資料夾。"],
  ["標籤篩選","選一個標籤，只亮出有這個標籤的星球，其他的先暗下來。"],
- ["流浪彗星清單","列出還沒有任何連結的筆記，點一下就飛過去，幫它找個朋友。"],
+ ["流浪筆記","列出還沒有任何連結的筆記，像一張紙卡浮在夜空上，點一則就飛過去。"],
  ["隨機漫遊","隨機飛到一顆星球，越久沒改的筆記越容易被抽到，把舊想法找回來。"]
 ].map(([h, p], i) => `<div class="reveal" style="--d:${i * .08}s"><h3>${h}</h3><p>${p}</p></div>`).join("");
 $("g-feat").querySelectorAll(".reveal").forEach(el => io.observe(el));
@@ -1213,6 +1255,25 @@ $("g-steps").innerHTML = [
   tabs.forEach((b, i) => {
     b.addEventListener('click', () => pickAndSlide(b));
     b.addEventListener('keydown', (e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; pickAndSlide(n); n.focus(); });
+  });
+})();
+</script>
+<script>
+(() => {
+  // 流浪筆記：點一下選中，從點的位置散開一圈柔和的漣漪
+  const list = document.querySelector('.wander-list'); if (!list) return;
+  const pick = (li, x, y) => {
+    list.querySelectorAll('li.on').forEach(o => o.classList.remove('on')); li.classList.add('on');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = li.getBoundingClientRect(), d = document.createElement('span'); d.className = 'rip';
+    d.style.left = ((x ?? r.left + r.width / 2) - r.left) + 'px'; d.style.top = ((y ?? r.top + r.height / 2) - r.top) + 'px';
+    li.appendChild(d); setTimeout(() => d.remove(), 650);
+  };
+  list.addEventListener('click', e => { const li = e.target.closest('li'); if (li) pick(li, e.clientX, e.clientY); });
+  list.addEventListener('keydown', e => {
+    const li = e.target.closest('li'); if (!li) return;
+    if (e.key === 'Enter' || e.key === ' ') { pick(li); e.preventDefault(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const n = e.key === 'ArrowDown' ? li.nextElementSibling : li.previousElementSibling; if (n) { n.focus(); e.preventDefault(); } }
   });
 })();
 </script>
