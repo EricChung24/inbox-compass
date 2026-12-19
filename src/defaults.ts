@@ -32,4 +32,5 @@ export const DEFAULT_SETTINGS: CompassSettings = {
   agentsFile: "AGENTS.md",
   handwriting: true,
   seenTour: false,
+  remindAt: 10,
 };

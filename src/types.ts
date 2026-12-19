@@ -60,6 +60,8 @@ export interface CompassSettings {
   agentsFile: string;
   handwriting: boolean;
   seenTour: boolean;
+  /** 打開 Obsidian 時，收件匣累積到幾則就提醒；0 = 不提醒 */
+  remindAt: number;
 }
 
 /** 一次整理裡的一筆搬移，用來「復原」 */

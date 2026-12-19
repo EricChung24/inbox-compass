@@ -3,11 +3,12 @@ import { debounce, Modal, Notice, Plugin, TFile, TFolder } from "obsidian";
 import { buildAgentsDoc } from "./agents.ts";
 import { DEFAULT_SETTINGS } from "./defaults.ts";
 import { ObsidianVault } from "./obsidianPort.ts";
-import { apply, plan, resolveReview, undo } from "./organizer.ts";
+import { apply, freePath, plan, resolveReview, ROUTE_FIELDS, undo } from "./organizer.ts";
 import { decide, isInFolder } from "./router.ts";
 import { CompassSettingTab } from "./settingsTab.ts";
 import type { CompassSettings, MoveRecord, RouteDecision } from "./types.ts";
-import { CiteSearchModal, PreviewModal, REVIEW_VIEW, ReviewView, reducedMotion } from "./views.ts";
+import { CiteSearchModal, PreviewModal, QuickCaptureModal, REVIEW_VIEW, ReviewView, reducedMotion } from "./views.ts";
+import { buildCapture } from "./capture.ts";
 import { TourModal } from "./tour.ts";
 import { addEntries, dailyReport, findDuplicates, isoWeek, removeEntries, weeklyReview, type FiledEntry } from "./stats.ts";
 
@@ -33,6 +34,7 @@ export default class InboxCompassPlugin extends Plugin {
     this.registerView(REVIEW_VIEW, (leaf) => new ReviewView(leaf, this));
     this.addSettingTab(new CompassSettingTab(this.app, this));
     this.addRibbonIcon("compass", "Inbox Compass：整理收件匣", () => this.openPreview());
+    this.addRibbonIcon("pencil", "Inbox Compass：快速記一則", () => this.quickCapture());
 
     this.addCommand({ id: "preview", name: "預覽並整理收件匣", callback: () => this.openPreview() });
     this.addCommand({ id: "organize-now", name: "立即整理收件匣（不預覽）", callback: () => this.organize() });
@@ -48,6 +50,8 @@ export default class InboxCompassPlugin extends Plugin {
     this.addCommand({ id: "export-agents", name: "產生 AI 規則檔（AGENTS.md）", callback: () => this.exportAgents() });
     this.addCommand({ id: "weekly-review", name: "產生本週整理回顧", callback: () => this.writeWeeklyReview() });
     this.addCommand({ id: "tour", name: "顯示新手導覽", callback: () => this.showTour() });
+    this.addCommand({ id: "quick-capture", name: "快速記一則（存進收件匣）", callback: () => this.quickCapture() });
+    this.addCommand({ id: "accept-all", name: "待整理：全部接受建議", callback: () => void this.acceptAll() });
 
     // 佇列有變動就重畫側邊欄（refreshViews 本身會把連發的事件合併成一次）
     const refresh = () => this.refreshViews();
@@ -57,7 +61,8 @@ export default class InboxCompassPlugin extends Plugin {
 
     // 新筆記自動整理：等 Obsidian 載入完才開始聽，避免開啟時把所有檔案當新檔
     this.app.workspace.onLayoutReady(() => {
-      if (!this.settings.seenTour) window.setTimeout(() => this.firstTour(), 800);
+      if (!this.settings.seenTour) this.later(() => this.firstTour(), 800);
+      else this.later(() => void this.remindIfFull(), 2500);
       this.registerEvent(this.app.vault.on("create", (f) => this.scheduleAuto(f)));
       this.registerEvent(this.app.vault.on("modify", (f) => this.scheduleAuto(f, true)));
     });
@@ -93,6 +98,11 @@ export default class InboxCompassPlugin extends Plugin {
   }
 
   private modals = new Set<Modal>();
+  /** 延遲執行，停用外掛時一起取消，舊的計時器才不會在停用後還跳出提醒 */
+  private later(fn: () => void, ms: number) {
+    const id = window.setTimeout(fn, ms);
+    this.register(() => window.clearTimeout(id));
+  }
   /** 開視窗並記下來，關掉時自動移除 */
   private show(m: Modal) {
     this.modals.add(m);
@@ -191,6 +201,66 @@ export default class InboxCompassPlugin extends Plugin {
     } catch (e) {
       this.fail(e);
     }
+  }
+
+  /** 快速記一則：存進收件匣並打開提示；自動整理開著時，照平常的規則等一下再整理 */
+  quickCapture() {
+    this.show(new QuickCaptureModal(this.app, this.settings.handwriting, async (title, body) => {
+      try {
+        const { name, content } = buildCapture(title, body, new Date());
+        await this.vaultPort.ensureFolder(this.settings.inboxFolder);
+        const path = await freePath(this.vaultPort, this.settings.inboxFolder, name);
+        await this.app.vault.create(path, content);
+        new Notice(`已存進收件匣：${path.split("/").pop()?.replace(/\.md$/, "")}`);
+      } catch (e) {
+        this.fail(e);
+      }
+    }));
+  }
+
+  /** 待整理裡有建議資料夾的筆記，一次全部放好 */
+  async acceptAll(): Promise<number> {
+    const files = this.reviewFilesWithSuggestion();
+    if (!files.length) { new Notice("待整理裡沒有附建議的筆記"); return 0; }
+    let n = 0;
+    for (const [file, to] of files) {
+      try {
+        const dest = await resolveReview(this.vaultPort, file.path, to);
+        this.history = addEntries(this.history, [{ at: Date.now(), to: dest, how: "you" }]);
+        n++;
+      } catch (e) {
+        this.fail(e);
+      }
+    }
+    await this.saveSettings();
+    new Notice(`已全部接受：放好 ${n} 則`);
+    this.refreshViews();
+    return n;
+  }
+
+  /** 待整理裡附有建議資料夾的筆記 */
+  reviewFilesWithSuggestion(): [TFile, string][] {
+    const out: [TFile, string][] = [];
+    for (const f of this.app.vault.getMarkdownFiles()) {
+      if (!isInFolder(f.path, this.settings.reviewFolder)) continue;
+      const s = String(this.app.metadataCache.getFileCache(f)?.frontmatter?.[ROUTE_FIELDS.suggestion] ?? "").trim();
+      if (s) out.push([f, s]);
+    }
+    return out;
+  }
+
+  /** 打開 Obsidian 時，收件匣累積到設定的數量就提醒一下 */
+  async remindIfFull() {
+    const at = this.settings.remindAt;
+    if (!at) return;
+    const n = (await this.vaultPort.listMarkdown(this.settings.inboxFolder)).length;
+    if (n < at) return;
+    const frag = createFragment((f) => {
+      f.createSpan({ text: `收件匣有 ${n} 則筆記在等你整理。` });
+      const b = f.createEl("button", { cls: "mod-cta ic-remind-btn", text: "現在整理" });
+      b.onclick = () => { notice.hide(); void this.openPreview(); };
+    });
+    const notice = new Notice(frag, 9000);
   }
 
   async resolve(file: TFile, folder: string) {

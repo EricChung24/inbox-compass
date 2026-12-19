@@ -62,6 +62,10 @@ export class CompassSettingTab extends PluginSettingTab {
             name: "自動整理前等待（秒）", visible: () => s.autoRoute,
             control: { type: "number", key: "autoRouteDelaySec", min: 5, step: 1, validate: (v: number) => (v >= 5 ? undefined : "至少 5 秒") },
           },
+          {
+            name: "開啟時提醒整理", desc: "打開 Obsidian 時，收件匣累積到這麼多則就跳出提醒。填 0 就不提醒。",
+            control: { type: "number", key: "remindAt", min: 0, step: 1, validate: (v: number) => (v >= 0 ? undefined : "不能小於 0") },
+          },
           { name: "整理紀錄檔", desc: "留空就不記錄。", control: { type: "text", key: "logFile" } },
           { name: "AI 規則檔名稱", desc: "「產生 AI 規則檔」指令會寫到這個檔案，例如 AGENTS.md 或 CLAUDE.md。", control: { type: "text", key: "agentsFile" } },
         ],
@@ -121,6 +125,7 @@ export class CompassSettingTab extends PluginSettingTab {
     else if (key === "inboxFolder" || key === "reviewFolder" || key === "logFile") s[key] = String(value).trim();
     else if (key === "agentsFile") s.agentsFile = String(value).trim() || "AGENTS.md";
     else if (key === "threshold" || key === "ambiguityMargin" || key === "autoRouteDelaySec") s[key] = Number(value);
+    else if (key === "remindAt") s.remindAt = Math.max(0, Math.round(Number(value) || 0));
     else if (key === "autoRoute") { s.autoRoute = Boolean(value); this.refreshDomState(); }
     await this.plugin.saveSettings();
     if (key === "handwriting") this.plugin.refreshViews();
@@ -150,6 +155,8 @@ export class CompassSettingTab extends PluginSettingTab {
       .addToggle((t) => t.setValue(s.autoRoute).onChange(async (v) => { s.autoRoute = v; await save(); }));
     new Setting(containerEl).setName("自動整理前等待（秒）")
       .addText((t) => t.setValue(String(s.autoRouteDelaySec)).onChange(async (v) => { const n = Number(v); if (n >= 5) { s.autoRouteDelaySec = n; await save(); } }));
+    new Setting(containerEl).setName("開啟時提醒整理").setDesc("打開 Obsidian 時，收件匣累積到這麼多則就跳出提醒。填 0 就不提醒。")
+      .addText((t) => t.setValue(String(s.remindAt)).onChange(async (v) => { const n = Number(v); if (Number.isFinite(n) && n >= 0) { s.remindAt = Math.round(n); await save(); } }));
     new Setting(containerEl).setName("整理紀錄檔").setDesc("留空就不記錄。")
       .addText((t) => t.setValue(s.logFile).onChange(async (v) => { s.logFile = v.trim(); await save(); }));
     new Setting(containerEl).setName("AI 規則檔名稱").setDesc("「產生 AI 規則檔」指令會寫到這個檔案，例如 AGENTS.md 或 CLAUDE.md。")

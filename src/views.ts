@@ -59,6 +59,61 @@ export class FolderPicker extends FuzzySuggestModal<TFolder> {
   }
 }
 
+/**
+ * 手機：卡片往左滑超過三分之一就接受建議，不夠遠就彈回原位。
+ * 用左滑是因為右側欄在手機上往右滑會被收起來。只認手指和觸控筆；上下滑還是捲動清單。
+ */
+function swipeToAccept(card: HTMLElement, accept: () => Promise<void>) {
+  const hint = card.createDiv({ cls: "ic-swipe-hint", text: "接受建議" });
+  hint.setAttr("aria-hidden", "true");
+  let x0 = 0, y0 = 0, dx = 0, active = false, mode: "" | "drag" | "scroll" = "";
+  const width = () => Math.max(120, card.getBoundingClientRect().width);
+  const set = (px: number) => {
+    const lim = width() * 0.34;
+    card.style.setProperty("--ic-dx", `${-px}px`);
+    card.style.setProperty("--ic-p", String(Math.min(1, px / lim)));
+  };
+  const reset = () => {
+    card.addClass("ic-snap");
+    set(0);
+    window.setTimeout(() => card.removeClass("ic-snap"), 450);
+  };
+  // 用 touch 事件：拖動時攔下來，Obsidian 的側欄手勢才不會跟著動
+  card.addEventListener("touchstart", (e) => {
+    if (card.hasClass("is-done") || e.touches.length !== 1 || (e.target as HTMLElement).closest("button, a")) { active = false; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; mode = ""; active = true;
+  }, { passive: true });
+  card.addEventListener("touchmove", (e) => {
+    if (!active || mode === "scroll") return;
+    const mx = x0 - e.touches[0].clientX, my = e.touches[0].clientY - y0;
+    if (!mode) {
+      if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { mode = "scroll"; return; }
+      if (mx > 10 && mx > Math.abs(my) * 1.3) { mode = "drag"; card.addClass("ic-dragging"); }
+      else return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    // 越拉越緊：超過門檻以後移動變慢，手感比較像真的卡片
+    const lim = width() * 0.34;
+    dx = mx <= lim ? Math.max(0, mx) : lim + (mx - lim) * 0.35;
+    set(dx);
+  }, { passive: false });
+  const end = (e: TouchEvent) => {
+    if (!active) return;
+    active = false;
+    card.removeClass("ic-dragging");
+    if (mode !== "drag") return;
+    e.stopPropagation();
+    if (dx < width() * 0.34) { reset(); return; }
+    if (reducedMotion()) { void accept(); return; }
+    card.addClass("is-swiped");
+    window.setTimeout(() => card.addClass("is-leaving"), 220);
+    window.setTimeout(() => { void accept(); }, 520);
+  };
+  card.addEventListener("touchend", end);
+  card.addEventListener("touchcancel", end);
+}
+
 /** 側邊欄：待整理佇列 */
 export class ReviewView extends ItemView {
   plugin: InboxCompassPlugin;
@@ -142,6 +197,34 @@ export class ReviewView extends ItemView {
       return;
     }
 
+    // 全部接受：按第一下先問一次，3 秒內再按才真的做；卡片依序蓋章、收起
+    const withSug = files.filter((f) => String(this.app.metadataCache.getFileCache(f)?.frontmatter?.[ROUTE_FIELDS.suggestion] ?? "").trim());
+    if (withSug.length >= 2) {
+      const bar = root.createDiv({ cls: "ic-bulk" });
+      if (again) bar.addClass("ic-still");
+      bar.createSpan({ cls: "ic-bulk-text", text: `${withSug.length} 則有建議的資料夾` });
+      const all = bar.createEl("button", { cls: "ic-bulk-btn", text: "全部接受" });
+      let armed = 0;
+      all.onclick = () => {
+        if (!armed) {
+          all.setText(`確定放好 ${withSug.length} 則？`);
+          all.addClass("mod-warning");
+          armed = window.setTimeout(() => { armed = 0; all.setText("全部接受"); all.removeClass("mod-warning"); }, 3000);
+          return;
+        }
+        window.clearTimeout(armed);
+        all.setAttr("disabled", "true");
+        const cards = [...root.querySelectorAll<HTMLElement>(".ic-card.has-sug")];
+        const quick = reducedMotion();
+        cards.forEach((c, i) => window.setTimeout(() => {
+          c.addClass("is-done");
+          c.createDiv({ cls: "ic-stamp", text: "已放好" });
+        }, quick ? 0 : i * 70));
+        window.setTimeout(() => cards.forEach((c) => c.addClass("is-leaving")), quick ? 0 : cards.length * 70 + 380);
+        window.setTimeout(() => { void this.plugin.acceptAll(); }, quick ? 0 : cards.length * 70 + 680);
+      };
+    }
+
     const dups = this.plugin.duplicates();
     const seen = this.seen;
     this.seen = new Set(files.map((f) => f.path));
@@ -188,6 +271,8 @@ export class ReviewView extends ItemView {
       if (suggestion) {
         const ok = actions.createEl("button", { cls: "mod-cta", text: "接受建議" });
         ok.onclick = () => leave(suggestion, () => this.plugin.resolve(file, suggestion));
+        card.addClass("has-sug");
+        swipeToAccept(card, () => this.plugin.resolve(file, suggestion));
       }
       const other = actions.createEl("button", { text: "放到別處…" });
       other.onclick = () => new FolderPicker(this.app, (f) => leave(f.path, () => this.plugin.resolve(file, f.path))).open();
@@ -318,4 +403,35 @@ export class CiteSearchModal extends SuggestModal<SearchHit> {
       new Notice("沒有開啟中的筆記，已複製引用到剪貼簿");
     }
   }
+}
+
+/** 快速記一則：寫完直接存進收件匣，手機上隨手記最方便 */
+export class QuickCaptureModal extends Modal {
+  constructor(app: App, private hand: boolean, private onSave: (title: string, body: string) => Promise<void>) {
+    super(app);
+  }
+  onOpen() {
+    const { contentEl, modalEl } = this;
+    modalEl.addClass("ic-capture-modal");
+    contentEl.addClass("ic-capture");
+    contentEl.toggleClass("ic-hand", this.hand);
+    contentEl.createEl("h3", { text: "快速記一則" });
+    const title = contentEl.createEl("input", { cls: "ic-cap-title", attr: { type: "text", placeholder: "標題（可以不寫）", "aria-label": "標題" } });
+    const body = contentEl.createEl("textarea", { cls: "ic-cap-body", attr: { rows: "6", placeholder: "想到什麼就寫下來，整理的事交給羅盤", "aria-label": "內容" } });
+    const foot = contentEl.createDiv({ cls: "ic-cap-foot" });
+    foot.createSpan({ cls: "ic-cap-hint", text: "存進收件匣・Ctrl＋Enter 也能存" });
+    const save = foot.createEl("button", { cls: "mod-cta", text: "存進收件匣" });
+    const sync = () => save.toggleAttribute("disabled", !title.value.trim() && !body.value.trim());
+    title.oninput = sync; body.oninput = sync; sync();
+    const go = async () => {
+      if (save.hasAttribute("disabled")) return;
+      save.setAttr("disabled", "true");
+      await this.onSave(title.value, body.value);
+      this.close();
+    };
+    save.onclick = () => void go();
+    contentEl.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void go(); } });
+    window.setTimeout(() => body.focus(), 60);
+  }
+  onClose() { this.contentEl.empty(); }
 }
