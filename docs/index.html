@@ -2,20 +2,22 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A1430">
 <title>page-369 · Obsidian 外掛</title>
-<meta name="claude:search" content="page-369 的產品頁，介紹它的第一款 Obsidian 外掛 Inbox Compass 收件匣羅盤。頁面上有可操作的分類示範：輸入一則筆記，就能看到它的信心分數、會被搬到哪個資料夾，或是進待整理佇列。白底黑字加紅色重點，像火車時刻表的整齊排版，另有功能說明、Windows 安裝步驟和常見問題。">
-<meta name="description" content="Inbox Compass：依規則和信心分數自動整理 Obsidian 收件匣，沒把握的筆記留給你確認。由 page-369 製作。">
-<meta property="og:title" content="Inbox Compass · page-369">
-<meta property="og:description" content="依規則和信心分數自動整理 Obsidian 收件匣，沒把握的筆記留給你確認。">
+<meta name="claude:search" content="page-369 的展示頁，介紹兩款 Obsidian 外掛：Galaxy Graph 星系關聯圖（可操作的星系示範）和 Inbox Compass 收件匣羅盤（可操作的分類示範），附安裝教學和問答。">
+<meta name="description" content="page-369 的 Obsidian 外掛：Galaxy Graph 把筆記畫成會動的星系，Inbox Compass 依規則自動整理收件匣。">
+<meta property="og:title" content="page-369 · Obsidian 外掛">
+<meta property="og:description" content="Galaxy Graph 星系關聯圖和 Inbox Compass 收件匣羅盤。">
 <meta property="og:site_name" content="page-369">
 <meta property="og:type" content="website">
+<script>(function(){var d=document.documentElement;d.classList.add("rv");function off(){d.classList.remove("rv")}window.addEventListener("error",off);setTimeout(function(){if(!window.__rvOK)off()},2500)})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#000,#f2f2f2);--mute:light-dark(#5e5e5e,#a3a3a3);--line:light-dark(#d6d6d6,#2c2c2c);--soft:light-dark(#f3f3f3,#181818);--red:#e4002b;--redink:light-dark(#c8002a,#ff4d6a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:#fff;--ink:#000;--mute:#5e5e5e;--line:#d6d6d6;--soft:#f3f3f3;--red:#e4002b;--redink:#c8002a}@media all{:root:where(:not([data-theme=light])){--bg:#0e0e0e;--ink:#f2f2f2;--mute:#a3a3a3;--line:#2c2c2c;--soft:#181818;--redink:#ff4d6a}}:root:where([data-theme=dark]){--bg:#0e0e0e;--ink:#f2f2f2;--mute:#a3a3a3;--line:#2c2c2c;--soft:#181818;--redink:#ff4d6a}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "PingFang TC","PingFang SC","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:.1em .35em}
@@ -164,8 +166,8 @@ footer .mark{font-size:46px}
 .cat b{font-size:30px}.facts strong{font-size:24px}
 nav a,.btn,summary,.verdict,.presets button{font-family:var(--body)}
 /* ---- 動態效果 ---- */
-.reveal{opacity:0;transform:translateY(12px);transition:opacity .6s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .6s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
-.reveal.in{opacity:1;transform:none}
+.rv .reveal{opacity:0;transform:translateY(12px);transition:opacity .6s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .6s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+.rv .reveal.in{opacity:1;transform:none}
 .split-ch{display:inline-block;opacity:0;transform:translateY(.5em) rotate(6deg);animation:rise .7s cubic-bezier(.2,.8,.2,1.2) forwards;animation-delay:calc(var(--i)*45ms + .15s)}
 @keyframes rise{to{opacity:1;transform:none}}
 .btn{transition:transform .25s cubic-bezier(.2,.8,.2,1.4),box-shadow .25s,background .2s}
@@ -241,7 +243,7 @@ section.hl{background:var(--soft)}
 .hlc{background:var(--bg);border:2px solid var(--ink);border-radius:18px;padding:18px 18px 16px;transition:transform .35s cubic-bezier(.2,.8,.2,1.3),box-shadow .35s}
 .hlc:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 14px 0 -4px var(--ink)}
 .hlc .ico{height:84px;border-radius:12px;position:relative;overflow:hidden;margin-bottom:14px;background:var(--night)}
-.hlc.c .ico{background:light-dark(#fff3ee,#24140f)}
+.hlc.c .ico{background:#fff3ee}@media all{:where(:root:not([data-theme=light])) .hlc.c .ico{background:#24140f}}:where(:root[data-theme=dark]) .hlc.c .ico{background:#24140f}
 .hlc h3{font-size:25px;margin:0 0 4px}
 .hlc p{font-size:15px;color:var(--mute);margin:0}
 .hlc small{display:inline-block;font-size:12px;letter-spacing:.06em;border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin-bottom:8px;color:var(--mute)}
@@ -296,15 +298,15 @@ section.hl{background:var(--soft)}
 .bawrap{position:relative;height:340px;border:2px solid var(--ink);border-radius:18px;overflow:hidden;user-select:none;touch-action:pan-y;--x:50%}
 .balayer{position:absolute;inset:0;padding:16px 18px}
 .bafter{clip-path:inset(0 0 0 var(--x));background:var(--bg)}
-.bbefore{background:light-dark(#f7f2ea,#17140f)}
+.bbefore{background:#f7f2ea}@media all{:where(:root:not([data-theme=light])) .bbefore{background:#17140f}}:where(:root[data-theme=dark]) .bbefore{background:#17140f}
 .balabel{position:absolute;top:12px;font-family:var(--hand);font-size:22px;font-weight:700;z-index:2;pointer-events:none}
 .bbefore .balabel{left:18px}.bafter .balabel{right:18px;color:var(--redink)}
-.mess span{position:absolute;padding:6px 12px;background:light-dark(#fff,#262119);border:1.5px solid var(--line);border-radius:8px;font-size:14px;box-shadow:0 3px 0 -1px var(--line);white-space:nowrap}
+.mess span{position:absolute;padding:6px 12px;background:#fff;border:1.5px solid var(--line);border-radius:8px;font-size:14px;box-shadow:0 3px 0 -1px var(--line);white-space:nowrap}@media all{:where(:root:not([data-theme=light])) .mess span{background:#262119}}:where(:root[data-theme=dark]) .mess span{background:#262119}
 .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:52px}
 .cols div{border-top:3px solid var(--ink);padding-top:8px}
 .cols b{display:block;font-family:var(--hand);font-size:19px;font-weight:700;margin-bottom:6px}
 .cols span{display:block;font-size:13.5px;padding:4px 8px;margin:4px 0;border-radius:6px;background:var(--soft)}
-.cols span.r{background:light-dark(#fff3ee,#2a1712);border:1px dashed var(--red)}
+.cols span.r{background:#fff3ee;border:1px dashed var(--red)}@media all{:where(:root:not([data-theme=light])) .cols span.r{background:#2a1712}}:where(:root[data-theme=dark]) .cols span.r{background:#2a1712}
 .bahandle{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:var(--red);z-index:3;pointer-events:none}
 .bahandle::after{content:"⇆";position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 6px 18px rgba(228,0,43,.4)}
 .bawrap input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:4;margin:0}
@@ -409,8 +411,8 @@ nav a.on::after{transform:scaleX(1)}
 :root{--e-out:cubic-bezier(.22,1,.36,1);--e-io:cubic-bezier(.65,0,.35,1);--e-spring:cubic-bezier(.34,1.3,.64,1)}
 /* 進場：區塊本身不動，裡面的標題、內文、按鈕依序淡入上移，有層次 */
 .reveal{opacity:1;transform:none;transition:none}
-.reveal>*,.reveal.rv-self{opacity:0;transform:translateY(14px);transition:opacity .7s var(--e-out),transform .9s var(--e-out);transition-delay:calc(var(--d,0s) + var(--ci,0) * 75ms)}
-.reveal.in>*,.reveal.in.rv-self{opacity:1;transform:none}
+.rv .reveal>*,.rv .reveal.rv-self{opacity:0;transform:translateY(14px);transition:opacity .7s var(--e-out),transform .9s var(--e-out);transition-delay:calc(var(--d,0s) + var(--ci,0) * 75ms)}
+.rv .reveal.in>*,.rv .reveal.in.rv-self{opacity:1;transform:none}
 .gtabs .gpill{transition:transform .5s var(--e-spring),width .5s var(--e-spring),opacity .7s var(--e-out)!important}
 /* 開場大標：一個字一個字浮上來，不再旋轉 */
 .split-ch{transform:translateY(.42em);animation:rise .9s var(--e-out) forwards;animation-delay:calc(var(--i)*38ms + .12s)}
@@ -433,9 +435,13 @@ details[open] p{animation:qa .5s .06s var(--e-out) both}
    夜藍當天空、藍曬墨當文字、黃銅當指引的光。結構線用星圖經緯格的虛線，不用粗黑線。
    圓角分三級：大面板 22px、卡片 16px、按鈕和標籤全圓。 */
 :root{
- --paper:light-dark(#F2F5FA,#0B1430);--night:#0A1430;--ink:light-dark(#14295A,#E3EAFB);--mute:light-dark(#4D5F86,#9DADD3);
- --line:light-dark(#C7D3E8,#26375F);--soft:light-dark(#E5ECF7,#0F1C40);--brass:#E2A23A;--brassink:light-dark(#9A6410,#F1C46F);--star:#DCE6FF;
- --bg:var(--paper);--red:var(--brass);--redink:var(--brassink);--space:var(--night)}
+ --paper:#F2F5FA;--night:#0A1430;--ink:#14295A;--mute:#4D5F86;
+ --line:#C7D3E8;--soft:#E5ECF7;--brass:#E2A23A;--brassink:#9A6410;--star:#DCE6FF;
+ --bg:var(--paper);--red:var(--brass);--redink:var(--brassink);--space:var(--night)}@media all{:root:where(:not([data-theme=light])){
+ --paper:#0B1430;--ink:#E3EAFB;--mute:#9DADD3;
+ --line:#26375F;--soft:#0F1C40;--brassink:#F1C46F}}:root:where([data-theme=dark]){
+ --paper:#0B1430;--ink:#E3EAFB;--mute:#9DADD3;
+ --line:#26375F;--soft:#0F1C40;--brassink:#F1C46F}
 body{background:var(--paper);color:var(--ink)}
 ::selection{background:color-mix(in srgb,var(--brass) 40%,transparent)}
 :focus-visible{outline:3px solid var(--brass);outline-offset:3px;border-radius:6px}
@@ -494,7 +500,7 @@ section.hl{background-color:var(--soft);background-image:radial-gradient(color-m
 .hlc{border:1px solid var(--line);border-radius:22px;box-shadow:0 1px 0 var(--line)}
 @media(hover:hover){.hlc:hover{transform:translateY(-4px);box-shadow:0 18px 36px -24px rgba(20,41,90,.5);border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}}
 .hlc .ico{border-radius:14px}
-.hlc.c .ico{background:light-dark(#FBF0DC,#2A2010)}
+.hlc.c .ico{background:#FBF0DC}@media all{:where(:root:not([data-theme=light])) .hlc.c .ico{background:#2A2010}}:where(:root[data-theme=dark]) .hlc.c .ico{background:#2A2010}
 .hlc small{border-color:var(--line);color:var(--mute)}
 /* 星系區：夜空 */
 section.galaxy{background:radial-gradient(90% 70% at 15% 0%,#132656 0%,var(--night) 55%)}
@@ -518,6 +524,105 @@ footer .mark i{background:var(--brass)}
 .hlstats{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .hlstats span{font-size:14px}
 .brand h1{letter-spacing:-.02em}
+
+/* ══════ 質感透明：夜空當底，玻璃浮在上面（2026-12-19）══════
+   規則：背景要有光，玻璃才有東西可以透；真的模糊只給浮起來的那一層（頁首、回到頂端、星系工具列），
+   內容卡片用半透明漸層＋細亮邊＋上緣高光，便宜又不糊；系統要求減少透明時改回實心底。 */
+:root{color-scheme:dark;--paper:#070E24;--night:#070E24;--ink:#EEF2FF;--mute:rgba(226,232,255,.68);--faint:rgba(226,232,255,.48);
+ --line:rgba(255,255,255,.11);--soft:rgba(255,255,255,.055);--brass:#E8A93F;--brassink:#F3C36B;--bg:transparent;--star:#DCE6FF;
+ --glass:linear-gradient(180deg,rgba(255,255,255,.095),rgba(255,255,255,.03));--edge:rgba(255,255,255,.13);
+ --hi:inset 0 1px 0 rgba(255,255,255,.16);--drop:0 1px 2px rgba(0,0,0,.28),0 28px 56px -32px rgba(0,0,0,.75);--r-lg:24px;--r-md:18px}
+html{background:#070E24}
+body{background:transparent;color:var(--ink)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+ radial-gradient(38% 26% at 88% 6%,rgba(232,169,63,.30),transparent 70%),
+ radial-gradient(60% 40% at 0% 30%,rgba(70,110,255,.30),transparent 70%),
+ radial-gradient(55% 35% at 100% 70%,rgba(120,90,255,.18),transparent 70%),
+ radial-gradient(70% 40% at 20% 100%,rgba(40,90,200,.22),transparent 70%),#070E24}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;background-image:
+ radial-gradient(1px 1px at 13% 21%,#fff,transparent),radial-gradient(1px 1px at 71% 13%,#fff,transparent),
+ radial-gradient(1.2px 1.2px at 37% 67%,#fff,transparent),radial-gradient(1px 1px at 87% 49%,#fff,transparent),
+ radial-gradient(.8px .8px at 53% 37%,#fff,transparent),radial-gradient(.8px .8px at 23% 83%,#fff,transparent),
+ radial-gradient(1px 1px at 93% 89%,#fff,transparent),radial-gradient(.8px .8px at 5% 55%,#fff,transparent);
+ background-size:310px 290px,370px 330px,430px 410px,290px 370px,230px 250px,350px 310px,410px 390px,270px 230px}
+section.band,section.hl,section.galaxy,.brand,section.hero{background:transparent!important}
+section.band{border-top:1px solid var(--line)}
+.brand::before{opacity:.55}
+/* 頁首：真的玻璃 */
+header{background:rgba(9,16,40,.55);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border-bottom:1px solid var(--line);box-shadow:var(--hi)}
+header.scrolled{box-shadow:var(--hi),0 16px 36px -24px rgba(0,0,0,.8)}
+nav a{color:var(--mute)}nav a:hover{background:var(--soft);color:var(--ink)}nav a.on,nav a[aria-current]{color:var(--ink)}
+/* 內容卡片：玻璃片（不模糊） */
+.pcard,.hlc,.board,.gbox,.bawrap,.ill,.formula,.cat>a>div,.cat>div,.gtabs,code,.path{background:var(--glass);border:1px solid var(--edge);box-shadow:var(--hi),var(--drop)}
+.pcard,.hlc,.board,.gbox,.bawrap{border-radius:var(--r-lg)}
+.ill,.formula{border-radius:var(--r-md)}
+code,.path{box-shadow:var(--hi);border-radius:10px}
+.cat{border-top:0}
+.cat>a>div,.cat>div{border-radius:var(--r-lg);margin:10px 0;padding:18px 18px}
+@media(hover:hover){.pcard:hover,.hlc:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.24);box-shadow:var(--hi),0 1px 2px rgba(0,0,0,.28),0 32px 60px -30px rgba(232,169,63,.35)}
+ .cat>a:hover>div,.cat>div:not(.next):hover{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05))}}
+.hlc .ico{border-radius:14px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.hlc.c .ico{background:rgba(232,169,63,.10)}
+.hlc small,.cat em{border:1px solid var(--edge);background:var(--soft);color:var(--mute)}
+.hlstats{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hlstats div{border-color:var(--line)}
+/* 按鈕：主要是有高光的黃銅，次要是玻璃 */
+.btn{border:1px solid var(--edge);background:var(--glass);color:var(--ink);box-shadow:var(--hi)}
+.btn.main,.brand .btn.main,.galaxy .btn.main{background:linear-gradient(180deg,#F4C470,#E2A23A);border-color:rgba(255,220,150,.6);color:#0A1430;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 28px -12px rgba(232,169,63,.8)}
+.brand .btn,.galaxy .btn{border-color:var(--edge);color:var(--ink)}
+@media(hover:hover){.btn:hover,.galaxy .btn:hover{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));color:var(--ink);box-shadow:var(--hi),0 12px 28px -16px rgba(0,0,0,.8)}
+ .btn.main:hover,.galaxy .btn.main:hover{background:linear-gradient(180deg,#F7CE84,#E8AD48)}}
+/* 試試看面板 */
+.board-head{background:rgba(255,255,255,.06);color:var(--ink);border-bottom:1px solid var(--line)}
+input,textarea,select{background:rgba(0,0,0,.25);border:1px solid var(--edge);color:var(--ink)}
+.presets button{background:var(--soft);border:1px solid var(--edge);color:var(--ink)}
+.presets button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#0A1430}
+.gtabs button[aria-selected=true],.gtabs .on{color:#0A1430}
+/* 星系展示框 */
+.gbox{overflow:hidden}
+.gbar{background:rgba(255,255,255,.035);border-bottom:1px solid var(--line)}
+/* 回到頂端：真的玻璃 */
+.totop{background:rgba(14,22,50,.55);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid var(--edge);color:var(--ink);box-shadow:var(--hi),0 10px 24px -10px rgba(0,0,0,.7)}
+/* 問答、教學、目錄的分隔線 */
+details,.lesson,.steps li,.feat div{border-color:var(--line)}
+footer{background:rgba(3,7,20,.55);border-top:1px solid var(--line);color:var(--ink)}
+footer a{color:var(--ink)}
+/* 不支援模糊、或系統要求減少透明時：改回實心底 */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header{background:rgba(9,16,40,.96)}.totop{background:#111a3a}}
+@media (prefers-reduced-transparency:reduce){header{background:#0b1330;-webkit-backdrop-filter:none;backdrop-filter:none}.totop{background:#111a3a;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .pcard,.hlc,.board,.gbox,.bawrap,.ill,.formula,.cat>a>div,.cat>div{background:#101a3c}}
+
+/* ══════ 細節修正（390 寬放大檢查後）══════ */
+/* 中文標題不在詞中間斷行；段落避免最後一行只剩一兩個字 */
+h1,h2,h3,strong,.btn,.cat em,summary{word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{text-wrap:balance}
+p,li,small,.hlstats span,.cat small{text-wrap:pretty}
+/* 頁尾連結：可以換行，不要被裁掉 */
+footer nav{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;margin-right:0!important;padding-right:0!important;gap:6px 4px}
+footer nav a{padding:10px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:14px}
+@media(max-width:600px){
+ /* 頁首選單：左右淡出加長，滑到一半的字不會變成碎片 */
+ nav:not(footer nav){padding-left:14px;-webkit-mask-image:linear-gradient(to right,transparent 0,transparent 10px,#000 34px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,transparent 0,transparent 10px,#000 34px,#000 calc(100% - 30px),transparent)}
+ nav a{min-height:40px;display:inline-flex;align-items:center}
+ /* 亮點數字：兩欄等高、說明短一點的行距 */
+ .hlstats div{padding:18px 14px}
+ .hlstats span{display:block;margin-top:6px;line-height:1.5;font-size:13px}
+ /* 目錄：編號、標題、按鈕對齊同一條左線 */
+ .cat>a>div,.cat>div{grid-template-columns:3.2em minmax(0,1fr);gap:4px 12px;padding:18px 16px}
+ .cat b{font-size:26px;line-height:1.1;align-self:start}
+ .cat strong{font-size:18px;line-height:1.35}
+ .cat em{margin-top:8px}
+ /* 分數說明：大數字和標題對齊同一條基線 */
+ .sig > div{grid-template-columns:5.6rem minmax(0,1fr);gap:12px}
+ .sig b{font-size:36px}
+ /* 路徑範例：可以換行，不被右下角按鈕蓋住 */
+ .path{white-space:pre-wrap;word-break:break-all;padding-right:56px}
+ /* 回到頂端：44px，離邊緣 16px */
+ .totop{width:44px;height:44px}
+}
+/* 問答的 + 號：和問題文字垂直置中 */
+summary{align-items:center}
+summary::after{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;border:1px solid var(--edge);background:var(--soft);font-size:18px;font-weight:500}
 </style>
 </head>
 <body>
@@ -543,9 +648,9 @@ footer .mark i{background:var(--brass)}
    <a class="pcard reveal" style="--d:.85s" href="#compass"><b>001</b><strong>Inbox Compass 收件匣羅盤</strong><small>收件匣自動分類、待整理佇列、帶引用搜尋、AI 規則檔。</small></a>
   </div>
   <div class="facts reveal" style="--d:1s">
-   <div><strong class="count" data-to="2">0</strong>款外掛</div>
-   <div><strong class="count" data-to="6">0</strong>種星系樣式</div>
-   <div><strong class="count" data-to="100" data-suffix="%">0</strong>在你自己的電腦上運作</div>
+   <div><strong class="count" data-to="2">2</strong>款外掛</div>
+   <div><strong class="count" data-to="6">6</strong>種星系樣式</div>
+   <div><strong class="count" data-to="100" data-suffix="%">100%</strong>在你自己的電腦上運作</div>
   </div>
  </div>
 </section>
@@ -557,9 +662,9 @@ footer .mark i{background:var(--brass)}
    <div class="reveal" style="--d:.1s"><p>兩款外掛都加了一些小驚喜：會回放的星空、會發光的星球、會冒火焰的整理紀錄。全部在你自己的電腦上運作，不用註冊帳號。</p></div>
   </div>
   <div class="hlstats reveal">
-   <div><strong class="count" data-to="10000">0</strong><span>篇筆記實測，星空照樣順順地轉</span></div>
-   <div><strong class="count" data-to="62">0</strong><span>項自動測試，每次改版都跑一遍</span></div>
-   <div><strong class="count" data-to="8">0</strong><span>個新亮點，下面一個個看</span></div>
+   <div><strong class="count" data-to="10000">10,000</strong><span>篇筆記實測，星空照樣順順地轉</span></div>
+   <div><strong class="count" data-to="62">62</strong><span>項自動測試，每次改版都跑一遍</span></div>
+   <div><strong class="count" data-to="8">8</strong><span>個新亮點，下面一個個看</span></div>
    <div><strong class="count" data-to="0">0</strong><span>個要註冊的帳號</span></div>
   </div>
   <div class="hlgrid"><div class="hlc g reveal" style="--d:0s"><div class="ico i-time" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><small>星系關聯圖</small><h3>時間回放</h3><p>按一下，星空清空後照建立先後一顆顆亮起，看筆記庫怎麼長出星系。</p></div><div class="hlc g reveal" style="--d:0.06s"><div class="ico i-glow" aria-hidden="true"><i></i><i></i><i></i><i></i></div><small>星系關聯圖</small><h3>最近修改會發光</h3><p>這週改過的筆記，星球外圍有暖色光暈在呼吸，一眼看出你最近在忙什麼。</p></div><div class="hlc g reveal" style="--d:0.12s"><div class="ico i-comet" aria-hidden="true"><i></i><i></i><i></i></div><small>星系關聯圖</small><h3>流浪彗星</h3><p>還沒有任何連結的筆記，變成拖著尾巴的彗星，提醒你幫它找朋友。</p></div><div class="hlc g reveal" style="--d:0.18s"><div class="ico i-shot" aria-hidden="true"><i></i><i></i><i></i><i></i></div><small>星系關聯圖</small><h3>存成圖片</h3><p>相機按鈕把眼前的星空存成 PNG，附上日期，拿去當桌布或分享都好。</p></div><div class="hlc c reveal" style="--d:0.24s"><div class="ico i-bars" aria-hidden="true"><i></i><i></i><i></i></div><small>收件匣羅盤</small><h3>每日整理小報</h3><p>今天歸檔幾則、這 7 天幾則、哪個資料夾最活躍，數字會跳出來。</p></div><div class="hlc c reveal" style="--d:0.3s"><div class="ico i-flame" aria-hidden="true"><i></i><i></i></div><small>收件匣羅盤</small><h3>連續整理天數</h3><p>連續兩天以上有整理，數字旁會冒出小火焰，讓整理變成習慣。</p></div><div class="hlc c reveal" style="--d:0.36s"><div class="ico i-dup" aria-hidden="true"><i></i><i></i><i>!</i></div><small>收件匣羅盤</small><h3>重複筆記提示</h3><p>收件匣裡和別處同名的筆記，就算分數夠高也先停下來問你。</p></div><div class="hlc c reveal" style="--d:0.42s"><div class="ico i-week" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><small>收件匣羅盤</small><h3>一鍵週回顧</h3><p>把這 7 天的整理寫成一篇筆記：數字、最活躍資料夾、清單和下週待辦。</p></div></div>
@@ -913,12 +1018,16 @@ const countUp = el => {
  const step = () => { const p = dur ? Math.max(0, Math.min(1, (performance.now() - t0) / dur)) : 1; el.textContent = Math.round(to * (1 - Math.pow(1 - p, 4))).toLocaleString("en-US") + suf; if (p < 1) requestAnimationFrame(step); };
  requestAnimationFrame(step);
 };
-const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add("in"); e.target.querySelectorAll(".count").forEach(countUp); io.unobserve(e.target); }), { threshold: .15 });
+const showRv = el => { if (el.classList.contains("in")) return; el.classList.add("in"); el.querySelectorAll(".count").forEach(countUp); };
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; showRv(e.target); io.unobserve(e.target); }), { threshold: 0, rootMargin: "0px 0px -8% 0px" }) : { observe: showRv, unobserve() {} };
 // 進場的層次：每個區塊裡的子元素依序出現（最多 8 層）
 document.querySelectorAll(".reveal").forEach(el => { const k = [...el.children].filter(c => !c.classList.contains("gpill")); if (!k.length) el.classList.add("rv-self"); k.slice(0, 8).forEach((c, i) => c.style.setProperty("--ci", i)); });
 // 循環小插圖：捲到看得見才播
 { const vo = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("run", e.isIntersecting)), { rootMargin: "80px" }); document.querySelectorAll(".ico,.ill").forEach(el => vo.observe(el)); }
 document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+// 保底：就算觀察器沒觸發（舊瀏覽器、內嵌視窗），捲到哪裡就顯示到哪裡
+const rvCheck = () => { const h = innerHeight; document.querySelectorAll(".reveal:not(.in)").forEach(el => { const r = el.getBoundingClientRect(); if (r.top < h * .95 && r.bottom > 0) showRv(el); }); };
+addEventListener("scroll", () => requestAnimationFrame(rvCheck), { passive: true }); setTimeout(rvCheck, 700); window.__rvOK = true;
 // 問答：展開、收起時高度平順地變化，而不是一下跳開
 document.addEventListener("click", e => {
  const sum = e.target.closest("details > summary"); if (!sum || RM || !sum.parentElement.animate) return;
@@ -944,7 +1053,7 @@ addEventListener("scroll", () => document.querySelector("header").classList.togg
  const mark = id => {
   if (id === cur) return; cur = id;
   if (!id && nav.scrollLeft) nav.scrollTo({ left: 0, behavior: RM ? "auto" : "smooth" });
-  links.forEach(a => { const on = a.getAttribute("href") === "#" + id; a.classList.toggle("on", on); if (on) { a.setAttribute("aria-current", "true"); if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: nav.scrollLeft + a.getBoundingClientRect().left - nav.getBoundingClientRect().left - 24, behavior: RM ? "auto" : "smooth" }); } else a.removeAttribute("aria-current"); });
+  links.forEach(a => { const on = a.getAttribute("href") === "#" + id; a.classList.toggle("on", on); if (on) { a.setAttribute("aria-current", "true"); if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: nav.scrollLeft + a.getBoundingClientRect().left - nav.getBoundingClientRect().left - 38, behavior: RM ? "auto" : "smooth" }); } else a.removeAttribute("aria-current"); });
  };
  const so = new IntersectionObserver(es => { const v = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]; if (v) mark(v.target.id); }, { rootMargin: "-40% 0px -55% 0px" });
  secs.forEach(s => so.observe(s));
@@ -967,7 +1076,7 @@ const mk = () => {
  }
 };
 const draw = t => {
- ctx.fillStyle = "#0A1430"; ctx.fillRect(0, 0, W, H);
+ ctx.clearRect(0, 0, W, H);
  const cx = W * .72, cy = H * .45, rot = RM ? 0 : t / 60000;
  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * .5);
  g.addColorStop(0, "rgba(240,190,110,.34)"); g.addColorStop(.15, "rgba(120,150,255,.16)"); g.addColorStop(1, "rgba(10,20,48,0)");
