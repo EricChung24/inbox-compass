@@ -181,7 +181,7 @@ export default class InboxCompassPlugin extends Plugin {
   }
 
   /** 整理紀錄和週回顧所在的資料夾（搜尋引用時略過，免得紀錄洗版） */
-  /** 紙感面板：在 body 上掛一個標記，樣式表只對外掛自己的側欄和視窗生效 */
+  /** 類紙面板：在 body 上掛一個標記，樣式表只對外掛自己的側欄和視窗生效 */
   applyPaper() {
     document.body.toggleClass("ic-paper-on", this.settings.paperPanels);
   }

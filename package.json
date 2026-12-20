@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-    "test": "node --test --experimental-strip-types --no-warnings tests/router.test.ts tests/organizer.test.ts tests/search_agents.test.ts tests/stats.test.ts tests/semantic.test.ts"
+    "test": "node --test --experimental-strip-types --no-warnings tests/*.test.ts"
   },
   "keywords": [
     "obsidian",
