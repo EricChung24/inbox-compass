@@ -349,72 +349,97 @@ body.ic-paper-on :is(.inbox-compass-review, .modal.inbox-compass-preview-modal, 
   --ic-brass: #1D1D1F; --ic-brass-ink: #1D1D1F; --ic-ink: #1D1D1F; --ic-line: rgba(0, 0, 0, .08);
   --input-shadow: none; --input-shadow-hover: none; --modal-border-color: rgba(0, 0, 0, .06);
   --radius-m: 16px;
+  /* 毛玻璃三層：輕（按鈕、標籤）、中（卡片）、重（視窗） */
+  --ic-g1: rgba(255, 255, 255, .55); --ic-g2: rgba(255, 255, 255, .6); --ic-g3: rgba(248, 248, 250, .74);
+  --ic-fx1: saturate(150%) blur(8px); --ic-fx2: saturate(180%) blur(18px); --ic-fx3: saturate(200%) blur(34px);
+  --ic-edge: rgba(255, 255, 255, .75);
+  --ic-hi: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(255, 255, 255, .3);
+  --ic-drop: 0 1px 2px rgba(20, 30, 60, .05), 0 18px 40px -26px rgba(20, 30, 60, .3);
   color: var(--text-normal);
 }
-/* 視窗：米白紙、半透明、毛玻璃、大圓角 */
-body.ic-paper-on :is(.modal.inbox-compass-preview-modal, .modal.ic-capture-modal, .modal.ic-tour-modal, .modal.ic-sem-modal, .prompt.ic-cite, .prompt.ic-folder) {
-  background-color: rgba(245, 245, 247, .86);
-  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-  border: 1px solid rgba(255, 255, 255, .7); border-radius: 26px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 6px rgba(0, 0, 0, .08), 0 40px 90px -40px rgba(0, 0, 0, .55);
+body.is-mobile.ic-paper-on :is(.inbox-compass-review, .modal.inbox-compass-preview-modal, .modal.ic-capture-modal, .modal.ic-tour-modal, .modal.ic-sem-modal, .prompt.ic-cite, .prompt.ic-folder) {
+  --ic-g2: rgba(255, 255, 255, .72); --ic-g3: rgba(245, 245, 247, .82);
+  --ic-fx1: none; --ic-fx2: saturate(170%) blur(12px); --ic-fx3: saturate(180%) blur(18px);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  body.ic-paper-on :is(.modal.inbox-compass-preview-modal, .modal.ic-capture-modal, .modal.ic-tour-modal, .modal.ic-sem-modal, .prompt.ic-cite, .prompt.ic-folder) { background-color: #F5F5F7; }
+  body.ic-paper-on :is(.inbox-compass-review, .modal.inbox-compass-preview-modal, .modal.ic-capture-modal, .modal.ic-tour-modal, .modal.ic-sem-modal, .prompt.ic-cite, .prompt.ic-folder) { --ic-g1: #FFFFFF; --ic-g2: #FFFFFF; --ic-g3: #F5F5F7; }
 }
-body.is-mobile.ic-paper-on :is(.modal.inbox-compass-preview-modal, .modal.ic-capture-modal, .modal.ic-tour-modal, .modal.ic-sem-modal, .prompt.ic-cite, .prompt.ic-folder) {
-  background-color: #F5F5F7; -webkit-backdrop-filter: none; backdrop-filter: none;
+@media (prefers-reduced-transparency: reduce) {
+  body.ic-paper-on :is(.inbox-compass-review, .modal.inbox-compass-preview-modal, .modal.ic-capture-modal, .modal.ic-tour-modal, .modal.ic-sem-modal, .prompt.ic-cite, .prompt.ic-folder) { --ic-g1: #FFFFFF; --ic-g2: #FFFFFF; --ic-g3: #F5F5F7; --ic-fx1: none; --ic-fx2: none; --ic-fx3: none; }
+}
+/* 視窗：重玻璃、大圓角、上緣亮線 */
+body.ic-paper-on :is(.modal.inbox-compass-preview-modal, .modal.ic-capture-modal, .modal.ic-tour-modal, .modal.ic-sem-modal, .prompt.ic-cite, .prompt.ic-folder) {
+  background-color: var(--ic-g3);
+  background-image: radial-gradient(120% 60% at 0% 0%, rgba(120, 180, 255, .16), transparent 60%), radial-gradient(90% 60% at 100% 100%, rgba(255, 186, 140, .14), transparent 60%);
+  -webkit-backdrop-filter: var(--ic-fx3); backdrop-filter: var(--ic-fx3);
+  border: 1px solid var(--ic-edge); border-radius: 28px;
+  box-shadow: var(--ic-hi), 0 2px 6px rgba(0, 0, 0, .06), 0 40px 90px -40px rgba(20, 30, 60, .5);
+}
+/* 視窗後面的遮罩也是一層輕玻璃 */
+body.ic-paper-on .modal-container:has(:is(.inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal, .ic-cite, .ic-folder)) .modal-bg {
+  background-color: rgba(236, 236, 242, .55) !important; opacity: 1 !important;
+  -webkit-backdrop-filter: saturate(140%) blur(10px); backdrop-filter: saturate(140%) blur(10px);
 }
 body.ic-paper-on :is(.prompt.ic-cite, .prompt.ic-folder) .prompt-input-container { background: transparent; box-shadow: none; }
-body.ic-paper-on :is(.prompt.ic-cite, .prompt.ic-folder) .prompt-input { background: #FFFFFF; border: 1px solid var(--ic-line); border-radius: 14px; color: var(--ic-ink); }
-body.is-mobile.ic-paper-on :is(.prompt.ic-cite, .prompt.ic-folder) .prompt-input-container { background: #F5F5F7; border-top: 1px solid var(--ic-line); }
+body.ic-paper-on :is(.prompt.ic-cite, .prompt.ic-folder) .prompt-input { background: rgba(255, 255, 255, .7); border: 1px solid var(--ic-edge); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .04); border-radius: 14px; color: var(--ic-ink); }
+body.is-mobile.ic-paper-on :is(.prompt.ic-cite, .prompt.ic-folder) .prompt-input-container { background: transparent; border-top: 1px solid var(--ic-line); }
 body.ic-paper-on :is(.prompt.ic-cite, .prompt.ic-folder) .suggestion-item { border-radius: 14px; }
 body.ic-paper-on :is(.prompt.ic-cite, .prompt.ic-folder) .suggestion-item.is-selected { background: rgba(0, 0, 0, .05); }
 body.ic-paper-on :is(.prompt.ic-cite, .prompt.ic-folder) .prompt-instructions { color: var(--text-faint); }
 
 /* 按鈕：白底細線的膠囊；主要按鈕是墨黑 */
 body.ic-paper-on :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button:not(.clickable-icon):not(.modal-close-button) {
-  border-radius: 999px; box-shadow: none; border: 1px solid var(--ic-line); background: #FFFFFF; color: var(--ic-ink);
+  border-radius: 999px; border: 1px solid var(--ic-edge); background: var(--ic-g1); color: var(--ic-ink); box-shadow: var(--ic-hi);
+  -webkit-backdrop-filter: var(--ic-fx1); backdrop-filter: var(--ic-fx1);
   font-weight: 500; transition: transform .25s cubic-bezier(.34,1.3,.64,1), background-color .2s linear;
 }
 body.ic-paper-on :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button.mod-cta:not(.clickable-icon) {
-  background: #1D1D1F; border-color: #1D1D1F; color: #FFFFFF;
+  background: rgba(29, 29, 31, .88); border-color: rgba(255, 255, 255, .12); color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 8px 20px -12px rgba(0, 0, 0, .5);
 }
 body.ic-paper-on :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button.mod-warning:not(.clickable-icon) { color: #C62828; }
 body.ic-paper-on :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button:not(.clickable-icon):active { transform: scale(.96); transition-duration: .06s; }
 @media (hover: hover) {
   body.ic-paper-on :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button:not(.clickable-icon):not(.mod-cta):hover { background: #F0F0F2; }
 }
-body.ic-paper-on :is(.inbox-compass-preview-modal, .ic-capture-modal) :is(input, textarea) { background: #FFFFFF; border: 1px solid var(--ic-line); border-radius: 14px; box-shadow: none; color: var(--ic-ink); }
+body.ic-paper-on :is(.inbox-compass-preview-modal, .ic-capture-modal) :is(input, textarea) { background: rgba(255, 255, 255, .7); border: 1px solid var(--ic-edge); border-radius: 14px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .04); color: var(--ic-ink); }
 
 /* 待整理側欄：米白底、白卡、細線、大留白 */
-body.ic-paper-on .inbox-compass-review { background-color: #F5F5F7; padding: 14px 14px 24px; }
+body.ic-paper-on .inbox-compass-review {
+  background-color: #F5F5F7; padding: 14px 14px 24px;
+  /* 側欄底下幾團很淡的彩色光，讓上面的玻璃卡片透得出顏色 */
+  background-image: radial-gradient(70% 40% at 0% 0%, rgba(120, 180, 255, .22), transparent 70%), radial-gradient(60% 35% at 100% 40%, rgba(255, 186, 140, .2), transparent 70%), radial-gradient(70% 40% at 20% 100%, rgba(120, 230, 200, .18), transparent 70%);
+  background-attachment: local;
+}
 body.ic-paper-on .inbox-compass-review .ic-head h4 { font-size: 1.45em; font-weight: 700; letter-spacing: -.02em; }
 body.ic-paper-on .inbox-compass-review .ic-count { color: var(--ic-brass-ink); }
 body.ic-paper-on .inbox-compass-review .ic-card {
-  background: #FFFFFF; border: 1px solid var(--ic-line); border-radius: 18px; padding: 14px 16px; margin-bottom: 12px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 12px 30px -24px rgba(0, 0, 0, .35);
+  background: var(--ic-g2); border: 1px solid var(--ic-edge); border-radius: 20px; padding: 14px 16px; margin-bottom: 12px;
+  -webkit-backdrop-filter: var(--ic-fx2); backdrop-filter: var(--ic-fx2); box-shadow: var(--ic-hi), var(--ic-drop);
 }
 body.ic-paper-on .inbox-compass-review .ic-title { color: var(--ic-ink); text-decoration: none; }
 body.ic-paper-on .inbox-compass-review .ic-arrow { color: var(--text-faint); }
 body.ic-paper-on .inbox-compass-review .ic-report {
-  background: #FFFFFF; border: 1px solid var(--ic-line); border-radius: 18px; padding: 14px 12px 10px; background-image: none;
+  background: var(--ic-g2); border: 1px solid var(--ic-edge); border-radius: 20px; padding: 14px 12px 10px; background-image: none;
+  -webkit-backdrop-filter: var(--ic-fx2); backdrop-filter: var(--ic-fx2); box-shadow: var(--ic-hi), var(--ic-drop);
 }
 body.ic-paper-on .inbox-compass-review .ic-report .ic-report-line { border-top: 1px solid var(--ic-line); }
 body.ic-paper-on .inbox-compass-review .ic-report-link { color: var(--ic-ink); font-weight: 600; text-decoration: none; }
 body.ic-paper-on .inbox-compass-review .ic-report-link::after { content: " →"; }
-body.ic-paper-on .inbox-compass-review .ic-bulk { background: #FFFFFF; border: 1px solid var(--ic-line); border-radius: 999px; box-shadow: none; padding: 6px 6px 6px 16px; }
+body.ic-paper-on .inbox-compass-review .ic-bulk { background: var(--ic-g1); border: 1px solid var(--ic-edge); border-radius: 999px; box-shadow: var(--ic-hi); -webkit-backdrop-filter: var(--ic-fx1); backdrop-filter: var(--ic-fx1); padding: 6px 6px 6px 16px; }
 body.ic-paper-on .inbox-compass-review .ic-stamp { color: #1A7F37; border-color: #1A7F37; background: rgba(255, 255, 255, .9); }
 body.ic-paper-on .inbox-compass-review .ic-tag { background: transparent; }
 
 /* 預覽視窗：表格改成細線清單 */
-body.ic-paper-on .inbox-compass-preview .ic-sum { background: #FFFFFF; border-color: var(--ic-line); }
-body.ic-paper-on .inbox-compass-preview .ic-table-wrap { background: #FFFFFF; border: 1px solid var(--ic-line); border-radius: 18px; }
-body.ic-paper-on .inbox-compass-preview .ic-table th { background: #FFFFFF; color: var(--text-faint); letter-spacing: .08em; }
+body.ic-paper-on .inbox-compass-preview .ic-sum { background: var(--ic-g1); border-color: var(--ic-edge); box-shadow: var(--ic-hi); }
+body.ic-paper-on .inbox-compass-preview .ic-table-wrap { background: var(--ic-g2); border: 1px solid var(--ic-edge); border-radius: 20px; box-shadow: var(--ic-hi); }
+body.ic-paper-on .inbox-compass-preview .ic-table th { background: rgba(255, 255, 255, .85); color: var(--text-faint); letter-spacing: .08em; }
 
 /* 新手導覽、語意搜尋視窗 */
 body.ic-paper-on .ic-tour-modal .ic-tour-step { font-weight: 600; letter-spacing: .14em; }
-body.ic-paper-on .ic-sem .ic-sem-box { background: #FFFFFF; border-color: var(--ic-line); border-radius: 18px; }
-body.ic-paper-on .ic-sem .ic-sem-confirm { background: #FFFFFF; border: 1px solid var(--ic-line); }
+body.ic-paper-on .ic-sem .ic-sem-box { background: var(--ic-g2); border-color: var(--ic-edge); border-radius: 20px; box-shadow: var(--ic-hi); }
+body.ic-paper-on .ic-sem .ic-sem-confirm { background: var(--ic-g2); border: 1px solid var(--ic-edge); box-shadow: var(--ic-hi); }
 body.ic-paper-on :is(.modal.inbox-compass-preview-modal, .modal.ic-capture-modal, .modal.ic-tour-modal, .modal.ic-sem-modal) .modal-close-button {
-  background: #FFFFFF; color: #1D1D1F; border: 1px solid rgba(0, 0, 0, .08); box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+  background: var(--ic-g1); color: #1D1D1F; border: 1px solid var(--ic-edge); box-shadow: var(--ic-hi), 0 1px 2px rgba(0, 0, 0, .06);
+  -webkit-backdrop-filter: var(--ic-fx1); backdrop-filter: var(--ic-fx1);
 }
