@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0A1430">
+<meta name="theme-color" content="#F5F5F7">
 <title>page-369 · Obsidian 外掛</title>
 <meta name="claude:search" content="page-369 的展示頁，介紹兩款 Obsidian 外掛：Galaxy Graph 星系關聯圖（可操作的星系示範）和 Inbox Compass 收件匣羅盤（可操作的分類示範），附安裝教學和問答。">
 <meta name="description" content="page-369 的 Obsidian 外掛：Galaxy Graph 把筆記畫成會動的星系，Inbox Compass 依規則自動整理收件匣。">
@@ -795,6 +795,54 @@ summary::after{display:grid;place-items:center;width:28px;height:28px;flex:none;
 .sem-list small{grid-column:1;color:#86868B;font-size:12.5px}
 .sem-list .empty{display:block;color:#86868B;padding:18px 6px}
 .sem-note{margin:12px 4px 0;font-size:12.5px;color:#86868B}
+
+/* ══════ 紙感（2026-12-20）：米白紙當底，白色毛玻璃卡浮在上面；星空和圖表的畫面維持夜色 ══════
+   借的方法：大量留白、標題斷成短句、英文大寫小標、01 編號、細線、墨黑主要按鈕、半透明毛玻璃頁首。 */
+:root{color-scheme:light;--paper:#F5F5F7;--ink:#1D1D1F;--mute:#6E6E73;--faint:#86868B;--line:rgba(0,0,0,.08);--soft:rgba(0,0,0,.035);
+ --brass:#E2A23A;--brassink:#9A6410;--star:#1D1D1F;
+ --glass:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.74));--edge:rgba(0,0,0,.06);
+ --hi:inset 0 1px 0 rgba(255,255,255,.95);--drop:0 1px 2px rgba(0,0,0,.04),0 28px 56px -36px rgba(0,0,0,.28)}
+html{background:#F5F5F7}
+body{color:var(--ink)}
+body::before{background:radial-gradient(40% 26% at 90% 4%,rgba(232,169,63,.16),transparent 70%),radial-gradient(55% 36% at 0% 28%,rgba(90,130,255,.10),transparent 70%),radial-gradient(60% 40% at 100% 80%,rgba(160,140,255,.08),transparent 70%),#F5F5F7}
+body::after{opacity:0}
+header{background:rgba(245,245,247,.72);box-shadow:none}
+header.scrolled{box-shadow:0 1px 0 var(--line),0 16px 36px -28px rgba(0,0,0,.25)}
+.btn.main,.brand .btn.main,.galaxy .btn.main{background:#1D1D1F;border-color:#1D1D1F;color:#fff;box-shadow:0 12px 28px -16px rgba(0,0,0,.45)}
+.brand .btn,.galaxy .btn{border-color:var(--line);color:var(--ink);background:#fff}
+@media(hover:hover){.btn:hover,.galaxy .btn:hover{background:#fff;color:var(--ink);box-shadow:0 14px 30px -20px rgba(0,0,0,.35)}
+ .btn.main:hover,.galaxy .btn.main:hover,.brand .btn.main:hover{background:#3A3A3C;color:#fff}}
+.brand .facts{border-color:var(--line);color:var(--mute)}.brand .facts strong{color:var(--ink)}
+.hlc .ico{background:rgba(0,0,0,.035);box-shadow:inset 0 0 0 1px var(--line)}
+.hlc.c .ico{background:rgba(226,162,58,.10)}
+input,textarea,select{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.presets button{background:#fff}
+.presets button[aria-pressed=true],.gtabs button[aria-selected=true],.gtabs .on{background:#1D1D1F;border-color:#1D1D1F;color:#fff}
+.board-head{background:rgba(255,255,255,.7)}
+.totop{background:rgba(255,255,255,.72);color:var(--ink);box-shadow:0 10px 24px -12px rgba(0,0,0,.3)}
+footer{background:rgba(255,255,255,.6);color:var(--ink)}
+footer nav a{background:#fff}
+.bv-chips span{background:#fff}
+.bv-tag.on{background:#1D1D1F;color:#fff}
+.wander-card{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05),0 40px 80px -48px rgba(0,0,0,.35)}
+.sem-demo{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05),0 40px 80px -48px rgba(0,0,0,.35)}
+.sem-bar{background:#F5F5F7}
+/* 星空和圖表：畫面本身是夜色的「視窗」，裡面的文字維持淺色 */
+.gbox,.gc-host .gg-chart{--ink:#EEF2FF;--mute:rgba(226,232,255,.68);--line:rgba(255,255,255,.11);--soft:rgba(255,255,255,.055);--edge:rgba(255,255,255,.13);
+ color:#EEF2FF;background:#0A1430;box-shadow:0 1px 2px rgba(0,0,0,.1),0 40px 80px -40px rgba(10,20,48,.55)}
+.gbox .gbar{background:rgba(255,255,255,.035)}
+.gbox input,.gbox select{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.13);color:#EEF2FF}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header{background:rgba(245,245,247,.97)}.totop{background:#fff}}
+@media (prefers-reduced-transparency:reduce){header{background:#F5F5F7}.totop{background:#fff}
+ .pcard,.hlc,.board,.bawrap,.ill,.formula,.cat>a>div,.cat>div{background:#fff}}
+.brand,.galaxy{color:var(--ink);border-color:var(--line)}
+.brand .kicker,.galaxy .kicker{color:var(--mute)}
+.brand .lede,.galaxy .split>div:first-child p{color:var(--mute)}
+.galaxy .path{background:#fff;color:var(--ink)}
+.brand h1 em{color:#B3740F}
+section.galaxy{color:var(--ink);border-color:var(--line)}
+section.galaxy .split>div:first-child p{color:var(--mute)}
+.pcard small{color:var(--mute)}
 </style>
 </head>
 <body>

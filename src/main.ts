@@ -32,6 +32,8 @@ export default class InboxCompassPlugin extends Plugin {
     await this.loadSettings();
     setBrandFonts(this.settings.handwriting);
     this.register(() => setBrandFonts(false));
+    this.applyPaper();
+    this.register(() => document.body.removeClass("ic-paper-on"));
     this.vaultPort = new ObsidianVault(this.app);
     this.semantic = new SemanticEngine(this.app, {
       dir: this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`,
@@ -179,6 +181,11 @@ export default class InboxCompassPlugin extends Plugin {
   }
 
   /** 整理紀錄和週回顧所在的資料夾（搜尋引用時略過，免得紀錄洗版） */
+  /** 紙感面板：在 body 上掛一個標記，樣式表只對外掛自己的側欄和視窗生效 */
+  applyPaper() {
+    document.body.toggleClass("ic-paper-on", this.settings.paperPanels);
+  }
+
   openSemantic() {
     this.show(new SemanticModal(this.app, this.semantic, () => this.settings.semanticSearch, (on) => this.setSemantic(on)));
   }

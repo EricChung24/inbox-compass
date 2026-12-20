@@ -92,6 +92,7 @@ export class CompassSettingTab extends PluginSettingTab {
         type: "group", heading: "外觀與說明",
         items: [
           { name: "蘋方字體", desc: "待整理側欄、預覽視窗和導覽使用蘋方字體。iPhone、iPad、Mac 直接用內建的蘋方；其他裝置會從 Google Fonts 下載長得很像的思源黑體。關掉就用 Obsidian 原本的字體，也不會連網。", control: { type: "toggle", key: "handwriting" } },
+          { name: "紙感面板", desc: "待整理側欄和各個視窗用米白紙色、細線和小標，暗色主題下也一樣。關掉就跟著 Obsidian 的亮色或暗色主題。", control: { type: "toggle", key: "paperPanels" } },
           { name: "新手導覽", desc: "再看一次 6 個步驟的使用說明。", action: () => this.plugin.showTour() },
           { name: `Inbox Compass ${this.plugin.manifest.version} · page-369`, desc: "© 2026 page-369. 保留所有權利。All rights reserved.", searchable: false },
         ],
@@ -128,6 +129,7 @@ export class CompassSettingTab extends PluginSettingTab {
     }
     if (key === "protectedFolders") s.protectedFolders = splitList(String(value));
     else if (key === "handwriting") { s.handwriting = Boolean(value); setBrandFonts(s.handwriting); }
+    else if (key === "paperPanels") { s.paperPanels = Boolean(value); this.plugin.applyPaper(); }
     else if (key === "inboxFolder" || key === "reviewFolder" || key === "logFile") s[key] = String(value).trim();
     else if (key === "agentsFile") s.agentsFile = String(value).trim() || "AGENTS.md";
     else if (key === "threshold" || key === "ambiguityMargin" || key === "autoRouteDelaySec") s[key] = Number(value);
@@ -191,6 +193,8 @@ export class CompassSettingTab extends PluginSettingTab {
     new Setting(containerEl).setName("外觀與說明").setHeading();
     new Setting(containerEl).setName("蘋方字體").setDesc("待整理側欄、預覽視窗和導覽使用蘋方字體。iPhone、iPad、Mac 直接用內建的蘋方；其他裝置會從 Google Fonts 下載長得很像的思源黑體。關掉就用 Obsidian 原本的字體，也不會連網。")
       .addToggle((t) => t.setValue(s.handwriting).onChange(async (v) => { s.handwriting = v; setBrandFonts(v); await save(); this.plugin.refreshViews(); this.display(); }));
+    new Setting(containerEl).setName("紙感面板").setDesc("待整理側欄和各個視窗用米白紙色、細線和小標，暗色主題下也一樣。關掉就跟著 Obsidian 的亮色或暗色主題。")
+      .addToggle((t) => t.setValue(s.paperPanels).onChange(async (v) => { s.paperPanels = v; this.plugin.applyPaper(); await save(); }));
     new Setting(containerEl).setName("新手導覽").setDesc("再看一次 6 個步驟的使用說明。")
       .addButton((b) => b.setButtonText("顯示導覽").onClick(() => this.plugin.showTour()));
 

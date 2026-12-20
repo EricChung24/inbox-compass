@@ -34,4 +34,5 @@ export const DEFAULT_SETTINGS: CompassSettings = {
   seenTour: false,
   remindAt: 10,
   semanticSearch: false,
+  paperPanels: true,
 };

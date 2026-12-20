@@ -64,6 +64,8 @@ export interface CompassSettings {
   remindAt: number;
   /** 本機語意搜尋（模型下載好才會真的打開） */
   semanticSearch: boolean;
+  /** 紙感面板：側欄和視窗用米白紙色、細線、小標（關掉就跟著 Obsidian 主題） */
+  paperPanels: boolean;
 }
 
 /** 一次整理裡的一筆搬移，用來「復原」 */

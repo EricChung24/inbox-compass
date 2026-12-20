@@ -34,7 +34,7 @@ export class TourModal extends Modal {
     c.empty();
     const art = c.createDiv({ cls: `ic-art ic-art-${s.art}` });
     for (let k = 0; k < 4; k++) art.createEl("i");
-    c.createDiv({ cls: "ic-tour-step", text: `${this.i + 1} / ${STEPS.length}` });
+    c.createDiv({ cls: "ic-tour-step", text: `${String(this.i + 1).padStart(2, "0")} / ${String(STEPS.length).padStart(2, "0")}` });
     c.createEl("h3", { cls: "ic-tour-title", text: s.title });
     c.createEl("p", { cls: "ic-tour-text", text: s.text });
     const dots = c.createDiv({ cls: "ic-tour-dots" });

@@ -50,6 +50,7 @@ export class FolderPicker extends FuzzySuggestModal<TFolder> {
   constructor(app: App, onPick: (folder: TFolder) => void) {
     super(app);
     this.onPick = onPick;
+    this.modalEl.addClass("ic-folder");
     this.setPlaceholder("要放到哪個資料夾？");
   }
   getItems(): TFolder[] {
@@ -182,6 +183,8 @@ export class ReviewView extends ItemView {
       .sort((a, b) => b.stat.mtime - a.stat.mtime);
 
     const again = this.prevCount >= 0;
+    const kick = root.createDiv({ cls: "ic-kicker", text: "INBOX REVIEW / 待整理" });
+    if (again) kick.addClass("ic-still");
     const head = root.createDiv({ cls: "ic-head" });
     if (again) head.addClass("ic-still");
     const h = head.createEl("h4", { text: "待整理（" });
@@ -232,7 +235,7 @@ export class ReviewView extends ItemView {
     const dups = this.plugin.duplicates();
     const seen = this.seen;
     this.seen = new Set(files.map((f) => f.path));
-    let fresh = 0;
+    let fresh = 0, no = 0;
     files.forEach((file) => {
       const fm = this.app.metadataCache.getFileCache(file)?.frontmatter ?? {};
       const suggestion = String(fm[ROUTE_FIELDS.suggestion] ?? "");
@@ -251,7 +254,9 @@ export class ReviewView extends ItemView {
         window.setTimeout(() => card.addClass("is-leaving"), 420);
         window.setTimeout(() => { void go(); }, 720);
       };
-      const title = card.createEl("a", { cls: "ic-title", text: file.basename });
+      const top = card.createDiv({ cls: "ic-card-top" });
+      top.createSpan({ cls: "ic-no", text: String(++no).padStart(2, "0") });
+      const title = top.createEl("a", { cls: "ic-title", text: file.basename });
       title.onclick = () => { void this.app.workspace.getLeaf(false).openFile(file); };
       const meta = card.createDiv({ cls: "ic-meta" });
       const where = meta.createSpan({ cls: "ic-where" });
@@ -300,7 +305,11 @@ export class PreviewModal extends Modal {
     contentEl.addClass("inbox-compass-preview");
     this.modalEl.addClass("inbox-compass-preview-modal");
     contentEl.toggleClass("ic-hand", this.hand);
-    contentEl.createEl("h3", { text: "整理預覽" });
+    contentEl.createDiv({ cls: "ic-kicker", text: "PREVIEW / 整理預覽" });
+    const h3 = contentEl.createEl("h3", { cls: "ic-paper-title" });
+    h3.appendText("先看一眼，");
+    h3.createEl("br");
+    h3.appendText("再放進資料夾。");
     const count = (k: RouteDecision["kind"]) => this.decisions.filter((d) => d.kind === k).length;
     const sum = contentEl.createDiv({ cls: "ic-summary" });
     const chip = (n: number, label: string, cls: string) => {
@@ -330,7 +339,9 @@ export class PreviewModal extends Modal {
     previewOrder(this.decisions).forEach((d, idx) => {
       const tr = body.createEl("tr", { cls: `ic-row-${d.kind}` });
       tr.style.setProperty("--ic-i", String(Math.min(idx, 20)));
-      tr.createEl("td", { cls: "ic-name", text: d.note.basename, attr: { title: d.note.path } });
+      const name = tr.createEl("td", { cls: "ic-name", attr: { title: d.note.path } });
+      name.createSpan({ cls: "ic-no", text: String(idx + 1).padStart(2, "0") });
+      name.appendText(d.note.basename);
       tr.createEl("td").createSpan({ cls: `ic-kind is-${d.kind}`, text: d.kind === "move" ? "自動歸檔" : d.kind === "review" ? "待確認" : "略過" });
       tr.createEl("td", { cls: "ic-target", text: d.target ?? "—", attr: { title: d.target ?? "" } });
       confMeter(tr.createEl("td"), d.confidence);
@@ -367,6 +378,7 @@ export class CiteSearchModal extends SuggestModal<CiteHit> {
   constructor(app: App, private exclude: string[] = [], private engine: SemanticEngine | null = null, private openSettings: (() => void) | null = null) {
     super(app);
     this.modalEl.addClass("ic-cite");
+    this.modalEl.prepend(createDiv({ cls: "ic-kicker ic-cite-kicker", text: "CITE SEARCH / 帶引用搜尋" }));
     this.setPlaceholder("輸入關鍵字，或直接寫你想找的意思");
     this.emptyStateText = "找不到符合的段落，換個說法試試";
     this.setInstructions([
@@ -478,7 +490,11 @@ export class QuickCaptureModal extends Modal {
     modalEl.addClass("ic-capture-modal");
     contentEl.addClass("ic-capture");
     contentEl.toggleClass("ic-hand", this.hand);
-    contentEl.createEl("h3", { text: "快速記一則" });
+    contentEl.createDiv({ cls: "ic-kicker", text: "QUICK NOTE / 快速記一則" });
+    const h3 = contentEl.createEl("h3", { cls: "ic-paper-title" });
+    h3.appendText("想到什麼，");
+    h3.createEl("br");
+    h3.appendText("先寫下來。");
     const title = contentEl.createEl("input", { cls: "ic-cap-title", attr: { type: "text", placeholder: "標題（可以不寫）", "aria-label": "標題" } });
     const body = contentEl.createEl("textarea", { cls: "ic-cap-body", attr: { rows: "6", placeholder: "想到什麼就寫下來，整理的事交給羅盤", "aria-label": "內容" } });
     const foot = contentEl.createDiv({ cls: "ic-cap-foot" });

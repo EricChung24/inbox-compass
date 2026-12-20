@@ -332,3 +332,101 @@ body.theme-dark { --ic-brass-ink: #F1C46F; }
 .ic-sem .ic-sem-size { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ic-brass-ink); }
 .is-mobile .ic-sem .ic-sem-actions button { min-height: 40px; }
 @media (prefers-reduced-motion: reduce) { .ic-cite .ic-cite-status.is-busy::before { animation: none; } }
+
+/* ══════ 結構小標：英文大寫小標、01 編號、短句標題（兩種面板都用） ══════ */
+.ic-kicker { font-size: 11px; font-weight: 500; letter-spacing: .18em; color: var(--text-faint); margin: 2px 0 6px; }
+.ic-paper-title { margin: 0 0 12px; font-size: 1.55em; line-height: 1.25; letter-spacing: -.005em; }
+.ic-no { display: inline-block; min-width: 2.1em; font: 500 12px/1 var(--font-monospace); font-variant-numeric: tabular-nums; color: var(--text-faint); }
+.inbox-compass-review .ic-card-top { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
+.inbox-compass-review .ic-card-top .ic-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inbox-compass-preview .ic-name .ic-no { margin-right: 4px; }
+.ic-cite .ic-cite-kicker { padding: 14px var(--size-4-3, 12px) 0; margin: 0; }
+.is-mobile .ic-cite .ic-cite-kicker { padding-top: 16px; }
+
+/* ══════ 紙感面板（設定可關）：米白紙、白色毛玻璃卡、細線、墨黑按鈕 ══════
+   只改外掛自己的側欄和視窗；在它們裡面重新指定 Obsidian 的顏色變數，按鈕和輸入框會一起變。 */
+body.ic-paper-on :is(.inbox-compass-review, .modal.inbox-compass-preview-modal, .modal.ic-capture-modal, .modal.ic-tour-modal, .modal.ic-sem-modal, .prompt.ic-cite, .prompt.ic-folder) {
+  color-scheme: light;
+  --background-primary: #F5F5F7; --background-primary-alt: #EFEFF2;
+  --background-secondary: #FFFFFF; --background-secondary-alt: #FFFFFF;
+  --background-modifier-border: rgba(0, 0, 0, .08); --background-modifier-border-hover: rgba(0, 0, 0, .16); --background-modifier-border-focus: rgba(0, 0, 0, .28);
+  --background-modifier-hover: rgba(0, 0, 0, .04); --background-modifier-active-hover: rgba(0, 0, 0, .06); --background-modifier-form-field: #FFFFFF;
+  --background-modifier-error: #C62828; --background-modifier-success: #1A7F37;
+  --text-normal: #1D1D1F; --text-muted: #6E6E73; --text-faint: #86868B;
+  --text-accent: #9A6410; --text-accent-hover: #7A4E0B; --text-success: #1A7F37; --text-warning: #A65400; --text-error: #C62828;
+  --text-selection: rgba(226, 162, 58, .28); --text-highlight-bg: rgba(226, 162, 58, .3);
+  --interactive-normal: #FFFFFF; --interactive-hover: #F0F0F2; --interactive-accent: #1D1D1F; --interactive-accent-hover: #3A3A3C; --text-on-accent: #FFFFFF;
+  --color-accent: #1D1D1F; --color-accent-1: #3A3A3C; --icon-color: #6E6E73; --icon-color-hover: #1D1D1F; --icon-color-focused: #1D1D1F;
+  --color-green-rgb: 26, 127, 55; --color-orange-rgb: 166, 84, 0;
+  --ic-brass-ink: #9A6410; --ic-ink: #1D1D1F; --ic-line: rgba(0, 0, 0, .08);
+  --input-shadow: none; --input-shadow-hover: none; --modal-border-color: rgba(0, 0, 0, .06);
+  --radius-m: 16px;
+  color: var(--text-normal);
+}
+/* 視窗：米白紙、半透明、毛玻璃、大圓角 */
+body.ic-paper-on :is(.modal.inbox-compass-preview-modal, .modal.ic-capture-modal, .modal.ic-tour-modal, .modal.ic-sem-modal, .prompt.ic-cite, .prompt.ic-folder) {
+  background-color: rgba(245, 245, 247, .9);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, .7); border-radius: 26px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 6px rgba(0, 0, 0, .08), 0 40px 90px -40px rgba(0, 0, 0, .55);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body.ic-paper-on :is(.modal.inbox-compass-preview-modal, .modal.ic-capture-modal, .modal.ic-tour-modal, .modal.ic-sem-modal, .prompt.ic-cite, .prompt.ic-folder) { background-color: #F5F5F7; }
+}
+body.is-mobile.ic-paper-on :is(.modal.inbox-compass-preview-modal, .modal.ic-capture-modal, .modal.ic-tour-modal, .modal.ic-sem-modal, .prompt.ic-cite, .prompt.ic-folder) {
+  background-color: #F5F5F7; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+body.ic-paper-on :is(.prompt.ic-cite, .prompt.ic-folder) .prompt-input-container { background: transparent; box-shadow: none; }
+body.ic-paper-on :is(.prompt.ic-cite, .prompt.ic-folder) .prompt-input { background: #FFFFFF; border: 1px solid var(--ic-line); border-radius: 14px; color: var(--ic-ink); }
+body.is-mobile.ic-paper-on :is(.prompt.ic-cite, .prompt.ic-folder) .prompt-input-container { background: #F5F5F7; border-top: 1px solid var(--ic-line); }
+body.ic-paper-on :is(.prompt.ic-cite, .prompt.ic-folder) .suggestion-item { border-radius: 14px; }
+body.ic-paper-on :is(.prompt.ic-cite, .prompt.ic-folder) .suggestion-item.is-selected { background: rgba(226, 162, 58, .12); }
+body.ic-paper-on :is(.prompt.ic-cite, .prompt.ic-folder) .prompt-instructions { color: var(--text-faint); }
+
+/* 按鈕：白底細線的膠囊；主要按鈕是墨黑 */
+body.ic-paper-on :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button:not(.clickable-icon):not(.modal-close-button) {
+  border-radius: 999px; box-shadow: none; border: 1px solid var(--ic-line); background: #FFFFFF; color: var(--ic-ink);
+  font-weight: 500; transition: transform .25s cubic-bezier(.34,1.3,.64,1), background-color .2s linear;
+}
+body.ic-paper-on :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button.mod-cta:not(.clickable-icon) {
+  background: #1D1D1F; border-color: #1D1D1F; color: #FFFFFF;
+}
+body.ic-paper-on :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button.mod-warning:not(.clickable-icon) { color: #C62828; }
+body.ic-paper-on :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button:not(.clickable-icon):active { transform: scale(.96); transition-duration: .06s; }
+@media (hover: hover) {
+  body.ic-paper-on :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button:not(.clickable-icon):not(.mod-cta):hover { background: #F0F0F2; }
+}
+body.ic-paper-on :is(.inbox-compass-preview-modal, .ic-capture-modal) :is(input, textarea) { background: #FFFFFF; border: 1px solid var(--ic-line); border-radius: 14px; box-shadow: none; color: var(--ic-ink); }
+
+/* 待整理側欄：米白底、白卡、細線、大留白 */
+body.ic-paper-on .inbox-compass-review { background-color: #F5F5F7; padding: 14px 14px 24px; }
+body.ic-paper-on .inbox-compass-review .ic-head h4 { font-size: 1.35em; letter-spacing: -.005em; }
+body.ic-paper-on .inbox-compass-review .ic-count { color: var(--ic-brass-ink); }
+body.ic-paper-on .inbox-compass-review .ic-card {
+  background: #FFFFFF; border: 1px solid var(--ic-line); border-radius: 18px; padding: 14px 16px; margin-bottom: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 12px 30px -24px rgba(0, 0, 0, .35);
+}
+body.ic-paper-on .inbox-compass-review .ic-title { color: var(--ic-ink); text-decoration: none; }
+body.ic-paper-on .inbox-compass-review .ic-arrow { color: var(--ic-brass-ink); }
+body.ic-paper-on .inbox-compass-review .ic-report {
+  background: #FFFFFF; border: 1px solid var(--ic-line); border-radius: 18px; padding: 14px 12px 10px; background-image: none;
+}
+body.ic-paper-on .inbox-compass-review .ic-report .ic-report-line { border-top: 1px solid var(--ic-line); }
+body.ic-paper-on .inbox-compass-review .ic-report-link { color: var(--ic-ink); font-weight: 600; text-decoration: none; }
+body.ic-paper-on .inbox-compass-review .ic-report-link::after { content: " →"; }
+body.ic-paper-on .inbox-compass-review .ic-bulk { background: #FFFFFF; border: 1px solid var(--ic-line); border-radius: 999px; box-shadow: none; padding: 6px 6px 6px 16px; }
+body.ic-paper-on .inbox-compass-review .ic-stamp { color: #1A7F37; border-color: #1A7F37; background: rgba(255, 255, 255, .9); }
+body.ic-paper-on .inbox-compass-review .ic-tag { background: transparent; }
+
+/* 預覽視窗：表格改成細線清單 */
+body.ic-paper-on .inbox-compass-preview .ic-sum { background: #FFFFFF; border-color: var(--ic-line); }
+body.ic-paper-on .inbox-compass-preview .ic-table-wrap { background: #FFFFFF; border: 1px solid var(--ic-line); border-radius: 18px; }
+body.ic-paper-on .inbox-compass-preview .ic-table th { background: #FFFFFF; color: var(--text-faint); letter-spacing: .08em; }
+
+/* 新手導覽、語意搜尋視窗 */
+body.ic-paper-on .ic-tour-modal .ic-tour-step { font-family: var(--font-monospace); letter-spacing: .12em; }
+body.ic-paper-on .ic-sem .ic-sem-box { background: #FFFFFF; border-color: var(--ic-line); border-radius: 18px; }
+body.ic-paper-on .ic-sem .ic-sem-confirm { background: #FFFFFF; border: 1px solid var(--ic-line); }
+body.ic-paper-on :is(.modal.inbox-compass-preview-modal, .modal.ic-capture-modal, .modal.ic-tour-modal, .modal.ic-sem-modal) .modal-close-button {
+  background: #FFFFFF; color: #1D1D1F; border: 1px solid rgba(0, 0, 0, .08); box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+}
