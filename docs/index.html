@@ -688,6 +688,26 @@ html.dark .ptabs button:not([aria-selected=true]), html.dark .pg-tabs button:not
  .mcap { background: var(--media); }
 }
 
+/* ══ 2026-12-22 再透明一點：玻璃更透、背後的彩光稍微濃一點，字的對比靠亮邊和陰影撐住 ══ */
+:root { --gl: rgba(255, 255, 255, .34); --gl-2: rgba(255, 255, 255, .46); --gl-line: rgba(255, 255, 255, .62); --gl-blur: saturate(190%) blur(22px); --gl-blur-s: saturate(180%) blur(12px); }
+html.dark { --gl: rgba(38, 38, 42, .34); --gl-2: rgba(48, 48, 54, .42); --gl-line: rgba(255, 255, 255, .1); }
+body::before { background:
+  radial-gradient(28vmax 24vmax at 12% 20%, rgba(96, 150, 255, .30), transparent 70%),
+  radial-gradient(26vmax 22vmax at 88% 28%, rgba(255, 166, 120, .26), transparent 70%),
+  radial-gradient(30vmax 24vmax at 22% 82%, rgba(110, 200, 170, .24), transparent 70%),
+  radial-gradient(28vmax 24vmax at 84% 86%, rgba(176, 132, 232, .26), transparent 70%); }
+.pseg, .gc-tabs, .gtabs, .filters { background: rgba(255, 255, 255, .26); }
+.pseg button[aria-pressed=true] { background: rgba(255, 255, 255, .72); }
+.ptabs button:not([aria-selected=true]), .pg-tabs button:not([aria-selected=true]) { background: rgba(255, 255, 255, .34); }
+.mcap { background: rgba(14, 14, 18, .58); }
+@media (max-width: 760px) { :root { --gl-blur: saturate(180%) blur(12px); --gl-blur-s: saturate(170%) blur(8px); } }
+@media (prefers-reduced-transparency: reduce) {
+ .pseg, .gc-tabs, .gtabs, .filters { background: var(--card); }
+ .pseg button[aria-pressed=true] { background: var(--bg); }
+ .ptabs button:not([aria-selected=true]), .pg-tabs button:not([aria-selected=true]) { background: var(--chip); }
+ .mcap { background: var(--media); }
+}
+
 /* ── 外掛共用：變數和三種圖表 ── */
 .gc-host, .wander-card, .gbox {
   --gg-title: "PingFang TC", "PingFang SC", "Noto Sans TC", var(--font-interface);
@@ -1066,6 +1086,24 @@ html.dark .ptabs button:not([aria-selected=true]), html.dark .pg-tabs button:not
 @media (prefers-reduced-transparency: reduce) {
   .nr-root::before { display: none; }
   .nr-card, .nr-seg, .nr-root button.nr-btn { background: var(--nr-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ── 2026-12-22 再透明一點 ── */
+.nr-root::before { background:
+    radial-gradient(38% 30% at 12% 18%, rgba(120, 140, 230, .34), transparent 70%),
+    radial-gradient(34% 28% at 88% 34%, rgba(240, 170, 120, .30), transparent 70%),
+    radial-gradient(40% 32% at 30% 78%, rgba(110, 190, 160, .28), transparent 70%),
+    radial-gradient(36% 30% at 82% 88%, rgba(170, 130, 210, .28), transparent 70%); }
+.nr-card { background: rgba(252, 252, 250, .36); border-color: rgba(255, 255, 255, .62); }
+.nr-sub-card, .nr-peakrow, .nr-root button.nr-alt { background: rgba(255, 255, 255, .32); border-color: rgba(255, 255, 255, .66); }
+.nr-seg { background: rgba(255, 255, 255, .26); }
+.nr-root .nr-seg button.is-on { background: rgba(255, 255, 255, .78); }
+.nr-root button.nr-btn { background: rgba(255, 255, 255, .4); }
+.theme-dark .nr-card, .nr-root.nr-dark .nr-card { background: rgba(30, 32, 44, .38); }
+.theme-dark .nr-sub-card, .nr-root.nr-dark .nr-sub-card, .theme-dark .nr-peakrow, .nr-root.nr-dark .nr-peakrow, .theme-dark .nr-root button.nr-alt, .nr-root.nr-dark button.nr-alt { background: rgba(255, 255, 255, .035); }
+@media (prefers-reduced-transparency: reduce) {
+  .nr-card, .nr-seg, .nr-root button.nr-btn { background: var(--nr-card); }
+  .nr-sub-card, .nr-peakrow, .nr-root button.nr-alt { background: var(--nr-card2); }
 }
 
 </style>
