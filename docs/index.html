@@ -640,6 +640,54 @@ html.dark .thumbs button { border-color: #3A3A3C; }
 html.dark .logo { background: linear-gradient(145deg, #3A4A70 0%, #2C2C2E 100%); }
 html.dark .wordmark { background: linear-gradient(180deg, rgba(200, 200, 220, .16), rgba(200, 200, 220, .02) 90%); -webkit-background-clip: text; background-clip: text; }
 
+/* ══ 2026-12-22 多用毛玻璃：整頁後面一層會慢慢飄的淡彩光，卡片、視窗、切換列、下載卡都是半透明白玻璃 ══ */
+:root { --gl: rgba(255, 255, 255, .56); --gl-2: rgba(255, 255, 255, .72); --gl-line: rgba(255, 255, 255, .78); --gl-hi: inset 0 1px 0 rgba(255, 255, 255, .9); --gl-blur: saturate(180%) blur(26px); --gl-blur-s: saturate(170%) blur(14px); }
+html.dark { --gl: rgba(38, 38, 42, .52); --gl-2: rgba(48, 48, 54, .64); --gl-line: rgba(255, 255, 255, .09); --gl-hi: inset 0 1px 0 rgba(255, 255, 255, .07); }
+body::before { content: ""; position: fixed; inset: -10vh -10vw; z-index: -1; pointer-events: none;
+ background:
+  radial-gradient(28vmax 24vmax at 12% 20%, rgba(96, 150, 255, .22), transparent 70%),
+  radial-gradient(26vmax 22vmax at 88% 28%, rgba(255, 166, 120, .18), transparent 70%),
+  radial-gradient(30vmax 24vmax at 22% 82%, rgba(110, 200, 170, .16), transparent 70%),
+  radial-gradient(28vmax 24vmax at 84% 86%, rgba(176, 132, 232, .18), transparent 70%);
+ animation: glDrift 38s ease-in-out infinite alternate; }
+html.dark body::before { opacity: .6; }
+@keyframes glDrift { to { transform: translate3d(3vw, -2vh, 0) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+/* 大片玻璃 */
+.win, .pillar, .final, .pack, .guide-card, .pshot {
+ background: var(--gl); border: 1px solid var(--gl-line);
+ box-shadow: var(--gl-hi), 0 30px 70px -40px rgba(30, 40, 90, .35), 0 2px 6px rgba(0, 0, 0, .04);
+ -webkit-backdrop-filter: var(--gl-blur); backdrop-filter: var(--gl-blur); }
+/* 小卡玻璃 */
+.metric, .why article, .feat, .path-c, .qa details, .feat-bar, .lesson, .dlc, .layer {
+ background: var(--gl-2); border: 1px solid var(--gl-line);
+ box-shadow: var(--gl-hi), 0 14px 34px -24px rgba(30, 40, 90, .35);
+ -webkit-backdrop-filter: var(--gl-blur-s); backdrop-filter: var(--gl-blur-s); }
+/* 切換列、膠囊、分頁 */
+.pseg, .gc-tabs, .gtabs, .filters { background: rgba(255, 255, 255, .42); border: 1px solid var(--gl-line); -webkit-backdrop-filter: var(--gl-blur-s); backdrop-filter: var(--gl-blur-s); }
+html.dark .pseg, html.dark .gc-tabs, html.dark .gtabs, html.dark .filters { background: rgba(255, 255, 255, .06); }
+.pseg button[aria-pressed=true] { background: rgba(255, 255, 255, .9); box-shadow: var(--gl-hi), 0 4px 14px -6px rgba(0, 0, 0, .2); }
+html.dark .pseg button[aria-pressed=true] { background: rgba(255, 255, 255, .14); }
+.ptabs button:not([aria-selected=true]), .pg-tabs button:not([aria-selected=true]) { background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 1px var(--gl-line); }
+html.dark .ptabs button:not([aria-selected=true]), html.dark .pg-tabs button:not([aria-selected=true]) { background: rgba(255, 255, 255, .07); }
+.pshot .mwin-bar, .pg-tabs, .pshot figcaption { background: transparent; }
+/* 產品視窗下面的說明列：深色玻璃 */
+.mcap { background: rgba(14, 14, 18, .72); -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px); }
+.dlc .btn { box-shadow: 0 10px 24px -12px rgba(0, 113, 227, .6); }
+/* 手機模糊減半，省電也比較順 */
+@media (max-width: 760px) {
+ :root { --gl-blur: saturate(170%) blur(14px); --gl-blur-s: saturate(160%) blur(10px); }
+ body::before { animation: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+ .win, .pillar, .final, .pack, .guide-card, .pshot, .metric, .why article, .feat, .path-c, .qa details, .feat-bar, .lesson, .dlc, .layer { background: var(--card); }
+}
+@media (prefers-reduced-transparency: reduce) {
+ body::before { display: none; }
+ .win, .pillar, .final, .pack, .guide-card, .pshot, .metric, .why article, .feat, .path-c, .qa details, .feat-bar, .lesson, .dlc, .layer, .pseg, .gc-tabs, .gtabs, .filters, .mcap { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+ .mcap { background: var(--media); }
+}
+
 /* ── 外掛共用：變數和三種圖表 ── */
 .gc-host, .wander-card, .gbox {
   --gg-title: "PingFang TC", "PingFang SC", "Noto Sans TC", var(--font-interface);
@@ -980,6 +1028,45 @@ html.dark .wordmark { background: linear-gradient(180deg, rgba(200, 200, 220, .1
 }
 .is-mobile .nr-banner { height: 112px; }
 @media (prefers-reduced-motion: reduce) { .nr-root * { transition: none !important; } }
+
+/* ── 2026-12-22 毛玻璃：內容後面一層淡彩光，卡片、分段按鈕、小卡都是半透明玻璃 ── */
+.nr-root::before { content: ""; position: absolute; inset: 96px 0 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 12% 18%, rgba(120, 140, 230, .26), transparent 70%),
+    radial-gradient(34% 28% at 88% 34%, rgba(240, 170, 120, .22), transparent 70%),
+    radial-gradient(40% 32% at 30% 78%, rgba(110, 190, 160, .20), transparent 70%),
+    radial-gradient(36% 30% at 82% 88%, rgba(170, 130, 210, .20), transparent 70%); }
+.nr-banner, .nr-body { position: relative; z-index: 1; }
+.nr-banner { z-index: 2; }
+.nr-body { background: transparent; }
+.nr-card {
+  background: rgba(252, 252, 250, .58); border: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 1px 2px rgba(0, 0, 0, .04), 0 10px 28px -18px rgba(40, 40, 80, .35);
+  -webkit-backdrop-filter: saturate(170%) blur(18px); backdrop-filter: saturate(170%) blur(18px); }
+.nr-sub-card, .nr-peakrow, .nr-root button.nr-alt {
+  background: rgba(255, 255, 255, .5); border-color: rgba(255, 255, 255, .75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9); }
+.nr-seg { background: rgba(255, 255, 255, .42); border: 1px solid rgba(255, 255, 255, .6);
+  -webkit-backdrop-filter: saturate(160%) blur(12px); backdrop-filter: saturate(160%) blur(12px); }
+.nr-root .nr-seg button.is-on { background: rgba(255, 255, 255, .92); }
+.nr-root button.nr-btn { background: rgba(255, 255, 255, .6); border-color: rgba(255, 255, 255, .8);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.theme-dark .nr-root::before, .nr-root.nr-dark::before { opacity: .55; }
+.theme-dark .nr-card, .nr-root.nr-dark .nr-card { background: rgba(30, 32, 44, .55); border-color: rgba(255, 255, 255, .09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 10px 28px -18px rgba(0, 0, 0, .7); }
+.theme-dark .nr-sub-card, .nr-root.nr-dark .nr-sub-card, .theme-dark .nr-peakrow, .nr-root.nr-dark .nr-peakrow, .theme-dark .nr-root button.nr-alt, .nr-root.nr-dark button.nr-alt {
+  background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+.theme-dark .nr-seg, .nr-root.nr-dark .nr-seg { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .08); }
+.theme-dark .nr-root .nr-seg button.is-on, .nr-root.nr-dark .nr-seg button.is-on { background: rgba(255, 255, 255, .16); }
+.theme-dark .nr-root button.nr-btn, .nr-root.nr-dark button.nr-btn { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .12); }
+/* 手機模糊減半；系統「減少透明度」或不支援模糊時改回實心 */
+.is-mobile .nr-card { -webkit-backdrop-filter: saturate(160%) blur(10px); backdrop-filter: saturate(160%) blur(10px); }
+@media (max-width: 560px) { .nr-card { -webkit-backdrop-filter: saturate(160%) blur(10px); backdrop-filter: saturate(160%) blur(10px); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .nr-card { background: var(--nr-card); } }
+@media (prefers-reduced-transparency: reduce) {
+  .nr-root::before { display: none; }
+  .nr-card, .nr-seg, .nr-root button.nr-btn { background: var(--nr-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 
 </style>
 </head>
