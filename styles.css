@@ -482,3 +482,14 @@ body.ic-paper-on .inbox-compass-review {
   image-rendering: pixelated; padding-top: 84px;
 }
 body.ic-paper-on .inbox-compass-review > * { image-rendering: auto; }
+
+/* ── 2026-12-22 微互動：主要按鈕滑過一道光、按下輕輕縮一下；待整理卡片滑過浮起、光點跟著游標 ── */
+:is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button.mod-cta:not(.clickable-icon) { position: relative; overflow: hidden; }
+:is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button.mod-cta:not(.clickable-icon)::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5), transparent); transform: skewX(-18deg); opacity: 0; }
+@media (hover: hover) { :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button.mod-cta:not(.clickable-icon):hover::after { animation: icShine .8s ease; } }
+@keyframes icShine { 0% { left: -60%; opacity: 1; } 100% { left: 130%; opacity: 1; } }
+:is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button:not(.clickable-icon):active { transform: scale(.96); }
+.inbox-compass-review .ic-card { position: relative; transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s; }
+.inbox-compass-review .ic-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(220px circle at var(--sx, 50%) var(--sy, 0%), rgba(0, 113, 227, .10), transparent 65%); }
+@media (hover: hover) { .inbox-compass-review .ic-card:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -18px rgba(20, 40, 90, .35); } .inbox-compass-review .ic-card:hover::before { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .inbox-compass-review .ic-card, .inbox-compass-review .ic-card:hover { transform: none; transition: none; } :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button.mod-cta:not(.clickable-icon)::after { display: none; } }
