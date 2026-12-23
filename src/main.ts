@@ -166,7 +166,7 @@ export default class InboxCompassPlugin extends Plugin {
       const decisions = this.markDuplicates(await plan(this.vaultPort, this.settings));
       this.show(new PreviewModal(this.app, decisions, () => {
         void this.runApply(decisions);
-      }, this.settings.handwriting));
+      }, this.settings.handwriting, () => this.quickCapture()));
     } catch (e) {
       this.fail(e);
     }

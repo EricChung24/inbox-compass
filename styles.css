@@ -510,3 +510,9 @@ body.ic-paper-on .inbox-compass-review > * { image-rendering: auto; }
 .inbox-compass-review .ic-count { display: inline-block; animation: icPop .6s cubic-bezier(.34, 1.56, .5, 1) both; }
 @keyframes icPop { 0% { transform: scale(.6); opacity: .3; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button:not(.clickable-icon):active { transform: none; } .inbox-compass-review .ic-count { animation: none; } }
+
+/* ── 2026-12-23 好按好讀：空的時候給下一步，小連結和按鈕在手機上好按 ── */
+.inbox-compass-preview .ic-empty .ic-empty-sub { margin: 4px auto 0; font-size: 13px; line-height: 1.55; color: var(--text-muted); max-width: 30em; }
+.inbox-compass-preview .ic-footer button { min-height: 40px; padding: 0 18px; border-radius: 999px; }
+.is-mobile .inbox-compass-review .ic-report-link { display: inline-flex; align-items: center; min-height: 36px; }
+.is-mobile .inbox-compass-review .ic-card button { min-height: 40px; }

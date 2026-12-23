@@ -294,9 +294,11 @@ export class PreviewModal extends Modal {
   decisions: RouteDecision[];
   onConfirm: () => void;
   hand: boolean;
-  constructor(app: App, decisions: RouteDecision[], onConfirm: () => void, hand = true) {
+  onCapture?: () => void;
+  constructor(app: App, decisions: RouteDecision[], onConfirm: () => void, hand = true, onCapture?: () => void) {
     super(app);
     this.hand = hand;
+    this.onCapture = onCapture;
     this.decisions = decisions;
     this.onConfirm = onConfirm;
   }
@@ -326,8 +328,15 @@ export class PreviewModal extends Modal {
       const empty = contentEl.createDiv({ cls: "ic-empty" });
       empty.createDiv({ cls: "ic-empty-art" });
       empty.createEl("p", { text: "收件匣是空的，沒有要整理的筆記。" });
-      const ok = contentEl.createDiv({ cls: "ic-footer" }).createEl("button", { cls: "mod-cta", text: "好" });
-      ok.onclick = () => this.close();
+      // 空的時候給下一步：想到什麼，直接記一則進收件匣
+      empty.createEl("p", { cls: "ic-empty-sub", text: "想到什麼，可以用「快速記一則」直接放進收件匣，下次整理時一起歸位。" });
+      const foot = contentEl.createDiv({ cls: "ic-footer" });
+      const close = foot.createEl("button", { text: "關閉" });
+      close.onclick = () => this.close();
+      if (this.onCapture) {
+        const cap = foot.createEl("button", { cls: "mod-cta", text: "快速記一則" });
+        cap.onclick = () => { this.close(); this.onCapture?.(); };
+      }
       return;
     }
 
