@@ -503,3 +503,10 @@ body.ic-paper-on .inbox-compass-review > * { image-rendering: auto; }
 :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button:not(.clickable-icon):focus-visible { box-shadow: 0 0 0 3px rgba(0, 113, 227, .3); }
 :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button.mod-cta:not(.clickable-icon):active::after { animation: icShine .5s ease; }
 @media (prefers-reduced-motion: reduce) { .inbox-compass-review .ic-card { animation: none; } }
+
+/* ── 2026-12-23 液態玻璃：果凍按壓、待整理數字換了就彈一下 ── */
+:is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button:not(.clickable-icon) { transition: transform .5s cubic-bezier(.34, 1.56, .5, 1), background-color .2s, color .2s, box-shadow .2s; }
+:is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button:not(.clickable-icon):active { transform: scale(1.06, .9); transition-duration: .12s; }
+.inbox-compass-review .ic-count { display: inline-block; animation: icPop .6s cubic-bezier(.34, 1.56, .5, 1) both; }
+@keyframes icPop { 0% { transform: scale(.6); opacity: .3; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { :is(.inbox-compass-review, .inbox-compass-preview-modal, .ic-capture-modal, .ic-tour-modal, .ic-sem-modal) button:not(.clickable-icon):active { transform: none; } .inbox-compass-review .ic-count { animation: none; } }
