@@ -39,7 +39,7 @@ export class SemanticModal extends Modal {
     const installed = await this.engine.installed();
     el.empty();
     el.addClass("ic-sem");
-    el.createDiv({ cls: "ic-sem-kicker", text: "SEMANTIC SEARCH / 語意搜尋" });
+    el.createDiv({ cls: "ic-sem-kicker", text: "語意搜尋" });
     const h = el.createEl("h3", { cls: "ic-sem-title" });
     h.appendText("用意思找段落，");
     h.createEl("br");

@@ -183,7 +183,7 @@ export class ReviewView extends ItemView {
       .sort((a, b) => b.stat.mtime - a.stat.mtime);
 
     const again = this.prevCount >= 0;
-    const kick = root.createDiv({ cls: "ic-kicker", text: "INBOX REVIEW / 待整理" });
+    const kick = root.createDiv({ cls: "ic-kicker", text: "收件匣羅盤" });
     if (again) kick.addClass("ic-still");
     const head = root.createDiv({ cls: "ic-head" });
     if (again) head.addClass("ic-still");
@@ -307,7 +307,7 @@ export class PreviewModal extends Modal {
     contentEl.addClass("inbox-compass-preview");
     this.modalEl.addClass("inbox-compass-preview-modal");
     contentEl.toggleClass("ic-hand", this.hand);
-    contentEl.createDiv({ cls: "ic-kicker", text: "PREVIEW / 整理預覽" });
+    contentEl.createDiv({ cls: "ic-kicker", text: "整理預覽" });
     const h3 = contentEl.createEl("h3", { cls: "ic-paper-title" });
     h3.appendText("先看一眼，");
     h3.createEl("br");
@@ -387,7 +387,7 @@ export class CiteSearchModal extends SuggestModal<CiteHit> {
   constructor(app: App, private exclude: string[] = [], private engine: SemanticEngine | null = null, private openSettings: (() => void) | null = null) {
     super(app);
     this.modalEl.addClass("ic-cite");
-    this.modalEl.prepend(createDiv({ cls: "ic-kicker ic-cite-kicker", text: "CITE SEARCH / 帶引用搜尋" }));
+    this.modalEl.prepend(createDiv({ cls: "ic-kicker ic-cite-kicker", text: "帶引用搜尋" }));
     this.setPlaceholder("輸入關鍵字，或直接寫你想找的意思");
     this.emptyStateText = "找不到符合的段落，換個說法試試";
     this.setInstructions([
@@ -499,7 +499,7 @@ export class QuickCaptureModal extends Modal {
     modalEl.addClass("ic-capture-modal");
     contentEl.addClass("ic-capture");
     contentEl.toggleClass("ic-hand", this.hand);
-    contentEl.createDiv({ cls: "ic-kicker", text: "QUICK NOTE / 快速記一則" });
+    contentEl.createDiv({ cls: "ic-kicker", text: "快速記一則" });
     const h3 = contentEl.createEl("h3", { cls: "ic-paper-title" });
     h3.appendText("想到什麼，");
     h3.createEl("br");
