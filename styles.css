@@ -425,7 +425,7 @@ body.ic-paper-on .inbox-compass-review .ic-report {
 }
 body.ic-paper-on .inbox-compass-review .ic-report .ic-report-line { border-top: 1px solid var(--ic-line); }
 body.ic-paper-on .inbox-compass-review .ic-report-link { color: var(--ic-ink); font-weight: 600; text-decoration: none; }
-body.ic-paper-on .inbox-compass-review .ic-report-link::after { content: " →"; }
+body.ic-paper-on .inbox-compass-review .ic-report-link { text-decoration: underline; text-underline-offset: 3px; }
 body.ic-paper-on .inbox-compass-review .ic-bulk { background: var(--ic-g1); border: 1px solid var(--ic-edge); border-radius: 999px; box-shadow: var(--ic-hi); -webkit-backdrop-filter: var(--ic-fx1); backdrop-filter: var(--ic-fx1); padding: 6px 6px 6px 16px; }
 body.ic-paper-on .inbox-compass-review .ic-stamp { color: #1A7F37; border-color: #1A7F37; background: rgba(255, 255, 255, .9); }
 body.ic-paper-on .inbox-compass-review .ic-tag { background: transparent; }
