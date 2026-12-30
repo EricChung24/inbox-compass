@@ -1475,8 +1475,10 @@ h2 { font-weight: 700; letter-spacing: -.025em; }
 html.dark .tr.wait b { color: #E0A458; }
 @media (max-width: 560px) { .tree { padding: 4px 16px; } .tr { grid-template-columns: 1fr; } }
 ol.layers { list-style: none; padding: 0; counter-reset: st; }
-.pillar .layer::before { counter-increment: st; content: counter(st); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line2); font-size: 14px; font-weight: 600; color: var(--ink2); }
-.pillar .layer h3 { margin-top: 12px; }
+.pillar .layer { counter-increment: st; }
+.pillar .layer h3 { display: flex; align-items: center; gap: 12px; }
+.pillar .layer h3::before { content: counter(st); flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line2); font-size: 14px; font-weight: 600; color: var(--ink2); }
+.install .eyebrow { text-transform: none; letter-spacing: 0; }
 
 /* 下載：像價格一樣的大字，接著數字、下載包內容 */
 #get .final h2 { margin: 0 auto; }
@@ -1496,6 +1498,15 @@ ol.layers { list-style: none; padding: 0; counter-reset: st; }
 .signoff { margin: 0 0 clamp(56px, 8vw, 96px); text-align: center; font-size: clamp(28px, 5vw, 48px); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
 #get .dlc .btn { padding: 0 20px; font-size: 16px; white-space: nowrap; }
 #get .pack .side h3 { font-size: 18px; }
+
+/* ══ 2026-12-30 排版檢查：星空畫布不會蓋到下面的資料夾列，各列不會被擠扁 ══ */
+.mpane .gbox > :not(.gstage) { flex: none; }
+.mpane.chart > :not(.gc-host) { flex: none; }
+.gstage { overflow: hidden; }
+.gstage > canvas { position: absolute; left: 0; top: 0; }
+.glegend { position: relative; z-index: 1; align-items: center; }
+@media (min-width: 761px) { .mcap { align-items: center; } }
+@media (max-width: 760px) { .mcap .mright { justify-content: space-between; width: 100%; min-width: 0; gap: 12px; } .mcap .mright span.mono { flex: 1 1 auto; min-width: 0; text-wrap: balance; } .mnav { flex: none; } }
 
 </style>
 </head>
