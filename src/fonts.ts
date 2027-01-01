@@ -1,7 +1,8 @@
 import { requestUrl } from "obsidian";
 
 /**
- * 介面字體：iPhone、iPad、Mac 直接用系統內建的蘋方（PingFang TC），外掛不附、也不下載蘋方。
+ * 英文和數字：外掛內附 JetBrains Mono 子集（SIL OFL 1.1，寫在 styles.css 裡，不用連網）。
+ * 中文介面字體：iPhone、iPad、Mac 直接用系統內建的蘋方（PingFang TC），外掛不附、也不下載蘋方。
  * 其他裝置沒有蘋方，就用長得很像的思源黑體 Noto Sans TC（SIL OFL 1.1），從 Google Fonts 載入。
  * 字體清單把蘋方排在前面，所以 Apple 裝置用不到思源黑體，瀏覽器也就不會去下載它；
  * 其他裝置只下載畫面上真的用到的字元分段，不會一次抓整套。
